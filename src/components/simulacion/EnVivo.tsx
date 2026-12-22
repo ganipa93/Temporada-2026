@@ -45,14 +45,14 @@ const EventsFeed: React.FC<{ liveMatches: LiveMatch[]; teams: Team[]; accentColo
             <div className="px-4 py-2.5 flex items-center justify-between"
                 style={{ borderBottom: '1px solid var(--border)', background: 'linear-gradient(135deg, var(--surface-2) 0%, var(--surface) 100%)' }}>
                 <div className="flex items-center gap-2">
-                    <span className="p-1 rounded-lg" style={{ background: `${accentColor}15`, color: accentColor }}>
+                    <span className="p-1 rounded-lg" style={{ background: `color-mix(in srgb, ${accentColor} 8%, transparent)`, color: accentColor }}>
                         <Zap size={14} />
                     </span>
-                    <h4 className="text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text)' }}>Eventos</h4>
+                    <h4 className="text-[11px] font-black uppercase tracking-widest" style={{ color: 'var(--text)' }}>Eventos</h4>
                 </div>
                 {liveMatches.length > 0 && (
-                    <span className="text-[9px] font-bold px-2 py-0.5 rounded-full"
-                        style={{ background: `${accentColor}15`, color: accentColor }}>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full"
+                        style={{ background: `color-mix(in srgb, ${accentColor} 8%, transparent)`, color: accentColor }}>
                         {liveMatches.flatMap(lm => lm.events).filter(e => e.type === 'goal').length} goles
                     </span>
                 )}
@@ -68,7 +68,7 @@ const EventsFeed: React.FC<{ liveMatches: LiveMatch[]; teams: Team[]; accentColo
                                 background: evt.type === 'goal' ? 'rgba(74,222,128,0.06)' : 'transparent',
                                 borderLeft: evt.type === 'goal' ? '2px solid var(--win)' : '2px solid transparent',
                             }}>
-                            <span className="text-[10px] font-black font-mono w-6 text-center pt-0.5"
+                            <span className="text-[11px] font-black font-mono w-6 text-center pt-0.5"
                                 style={{ color: accentColor }}>{evt.minute}'</span>
                             <span className="text-sm">{eventIcon(evt.type)}</span>
                             <div className="flex-1 min-w-0">
@@ -76,7 +76,7 @@ const EventsFeed: React.FC<{ liveMatches: LiveMatch[]; teams: Team[]; accentColo
                                 {team && (
                                     <div className="flex items-center gap-1 mt-0.5">
                                         <img src={team.logo} alt="" className="w-3 h-3 object-contain" />
-                                        <span className="text-[9px]" style={{ color: 'var(--text-faint)' }}>{team.shortName}</span>
+                                        <span className="text-[11px]" style={{ color: 'var(--text-faint)' }}>{team.shortName}</span>
                                     </div>
                                 )}
                             </div>
@@ -92,7 +92,7 @@ const EventsFeed: React.FC<{ liveMatches: LiveMatch[]; teams: Team[]; accentColo
             {allEvents.length > 8 && (
                 <div className="px-3 pb-2 text-center">
                     <button onClick={() => setShowAll(v => !v)}
-                        className="flex items-center gap-1 mx-auto text-[10px] font-bold"
+                        className="flex items-center gap-1 mx-auto text-[11px] font-bold"
                         style={{ color: accentColor }}>
                         {showAll ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                         {showAll ? 'Menos' : `Ver todos (${allEvents.length})`}
@@ -121,7 +121,7 @@ interface Props {
 export const EnVivo: React.FC<Props> = ({ teams, matches, tournament, currentRound: initialRound, qualifySpots = 8, onMatchesUpdate }) => {
     const [selectedRound, setSelectedRound] = useState(initialRound);
 
-    const accentColor = tournament === 'clausura' ? '#C084FC' : '#4FC3F7';
+    const accentColor = tournament === 'clausura' ? 'var(--purple)' : 'var(--accent)';
 
     // Live simulation engine for selected round
     const { liveMatches, isSimulating, startLive, pauseLive, currentMinute, matchesWithLive } =
@@ -191,7 +191,7 @@ export const EnVivo: React.FC<Props> = ({ teams, matches, tournament, currentRou
                     <div>
                         <div className="flex items-center gap-2 mb-1">
                             <Radio size={16} className={anyLive ? 'animate-pulse' : ''}
-                                style={{ color: anyLive ? '#EF4444' : accentColor }} />
+                                style={{ color: anyLive ? 'var(--loss)' : accentColor }} />
                             <h2 className="text-sm font-black uppercase tracking-widest" style={{ color: accentColor }}>
                                 Simulación — Fecha {selectedRound}
                             </h2>
@@ -213,7 +213,7 @@ export const EnVivo: React.FC<Props> = ({ teams, matches, tournament, currentRou
                         {isRecalculating && (
                             <div className="flex items-center gap-1.5">
                                 <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: accentColor }} />
-                                <span className="text-[9px] font-bold uppercase" style={{ color: accentColor }}>Calculando</span>
+                                <span className="text-[11px] font-bold uppercase" style={{ color: accentColor }}>Calculando</span>
                             </div>
                         )}
 
@@ -222,9 +222,9 @@ export const EnVivo: React.FC<Props> = ({ teams, matches, tournament, currentRou
                             disabled={unplayedInRound.length === 0 && !isSimulating}
                             className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all disabled:opacity-30"
                             style={{
-                                background: isSimulating ? 'rgba(239,68,68,0.15)' : `${accentColor}20`,
-                                color: isSimulating ? '#EF4444' : accentColor,
-                                border: `1px solid ${isSimulating ? 'rgba(239,68,68,0.3)' : `${accentColor}40`}`,
+                                background: isSimulating ? 'rgba(239,68,68,0.15)' : `color-mix(in srgb, ${accentColor} 13%, transparent)`,
+                                color: isSimulating ? 'var(--loss)' : accentColor,
+                                border: `1px solid ${isSimulating ? 'rgba(239,68,68,0.3)' : `color-mix(in srgb, ${accentColor} 25%, transparent)`}`,
                             }}>
                             {isSimulating
                                 ? <><Pause size={14} /> Pausar</>
@@ -237,15 +237,15 @@ export const EnVivo: React.FC<Props> = ({ teams, matches, tournament, currentRou
                 {/* Progress bar */}
                 {(anyLive || allFinished) && (
                     <div className="mt-3 flex items-center gap-2">
-                        <span className="text-[9px] font-bold" style={{ color: 'var(--text-faint)' }}>0'</span>
+                        <span className="text-[11px] font-bold" style={{ color: 'var(--text-faint)' }}>0'</span>
                         <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--surface-2)' }}>
                             <div className="h-full rounded-full transition-all duration-300"
                                 style={{
                                     width: `${progressPct}%`,
-                                    background: allFinished ? 'var(--win)' : `linear-gradient(90deg, ${accentColor}, ${accentColor}80)`,
+                                    background: allFinished ? 'var(--win)' : `linear-gradient(90deg, ${accentColor}, color-mix(in srgb, ${accentColor} 50%, transparent))`,
                                 }} />
                         </div>
-                        <span className="text-[9px] font-bold" style={{ color: 'var(--text-faint)' }}>90'</span>
+                        <span className="text-[11px] font-bold" style={{ color: 'var(--text-faint)' }}>90'</span>
                     </div>
                 )}
             </div>
@@ -257,7 +257,7 @@ export const EnVivo: React.FC<Props> = ({ teams, matches, tournament, currentRou
                     <div className="lg:col-span-2 space-y-4">
                         {/* Match cards grid */}
                         <div>
-                            <h3 className="text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 px-1 mb-3"
+                            <h3 className="text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5 px-1 mb-3"
                                 style={{ color: 'var(--text-faint)' }}>
                                 <Activity size={12} /> {liveMatches.length} Partidos
                             </h3>

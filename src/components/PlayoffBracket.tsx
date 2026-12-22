@@ -1,187 +1,150 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ArrowUpCircle, FastForward, RotateCcw } from 'lucide-react';
 import type { Team } from '@/lib/types';
-import { Trophy } from 'lucide-react';
-import { useLeague } from '@/components/providers/LeagueProvider';
+import { useLeague } from '@/hooks/useLeague';
+import { STORAGE } from '@/lib/season';
+import { buildBracket, RIVAL, simulateBracket, type Picks, type Stage, type Tie } from '@/lib/reducido';
 
-
-interface PlayoffBracketProps {
-    qualifiedTeams: {
-        A: Team[];
-        B: Team[];
-    };
-    theme?: 'blue' | 'emerald' | 'purple';
+interface Props {
+    A: Team[];
+    B: Team[];
+    /** false mientras queden partidos de la fase regular */
+    isFinal: boolean;
 }
 
-export const PlayoffBracket: React.FC<PlayoffBracketProps> = ({ qualifiedTeams, theme = 'blue' }) => {
+/** Final, Reducido y promociones de la Primera Nacional y la B Metro. */
+export const PlayoffBracket: React.FC<Props> = ({ A, B, isFinal }) => {
     const { league } = useLeague();
-    
-    // Default slot component used by both bracket types
-    const TeamSlot = ({ team, isWinner, onClick, align = 'left', label }: { team?: Team, isWinner?: boolean, onClick: () => void, align?: string, label: string }) => {
-        const accentColor = theme === 'purple' ? '#C084FC' : '#4FC3F7';
-        const accentBg = theme === 'purple' ? 'rgba(192,132,252,0.12)' : 'rgba(79,195,247,0.12)';
-        const glowShadow = theme === 'purple'
-            ? '0 0 12px rgba(192,132,252,0.25)'
-            : '0 0 12px rgba(79,195,247,0.25)';
+    const storageKey = STORAGE.reducido(league);
+    const [picks, setPicks] = useState<Picks>({});
 
+    useEffect(() => {
+        try { setPicks(JSON.parse(localStorage.getItem(storageKey) ?? '{}')); } catch { /* sin almacenamiento */ }
+    }, [storageKey]);
+
+    const save = (next: Picks) => {
+        setPicks(next);
+        try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* sin almacenamiento */ }
+    };
+
+    const { final, reducido, promotions, promoted } = buildBracket(league, A, B, picks);
+    const teamOf = (id: string | null) => [...A, ...B].find(t => t.id === id);
+    const place = (id: string) => {
+        const a = A.findIndex(t => t.id === id), b = B.findIndex(t => t.id === id);
+        return B.length ? (a >= 0 ? `${a + 1}° Zona A` : `${b + 1}° Zona B`) : `${a + 1}°`;
+    };
+    const rivalName = league === 'nacional-b' ? 'Rival de la B Metro o del Federal A' : 'Rival de la Primera C';
+
+    const slot = (t: Tie, id: string | null) => {
+        const team = teamOf(id);
+        const won = !!id && t.winner === id;
         return (
-            <div
-                onClick={() => team && onClick()}
-                className="p-2 rounded-lg cursor-pointer border transition-all flex items-center gap-2 min-w-[140px] theme-fade"
-                style={!team
-                    ? { background: 'var(--surface-3)', borderColor: 'var(--border)', opacity: 0.5 }
-                    : isWinner
-                        ? { background: accentBg, borderColor: accentColor, boxShadow: glowShadow }
-                        : { background: 'var(--surface-2)', borderColor: 'var(--border-strong)' }
-                }
-            >
-                {team ? (
-                    <>
-                        <img src={team.logo} alt={team.name} className="w-6 h-6 object-contain shrink-0" />
-                        <div className={`flex flex-col leading-none ${align === 'right' ? 'items-end' : ''}`}>
-                            <span className="text-[10px] font-mono mb-0.5" style={{ color: 'var(--text-faint)' }}>{label}</span>
-                            <span className="font-bold text-xs md:text-sm truncate" style={{ color: isWinner ? accentColor : 'var(--text)' }}>{team.name}</span>
-                        </div>
-                    </>
-                ) : (
-                    <span className="text-xs italic" style={{ color: 'var(--text-faint)' }}>TBD</span>
-                )}
-            </div>
+            <button key={id ?? 'x'} type="button" disabled={!t.first || !t.second} aria-pressed={won}
+                onClick={() => id && save({ ...picks, [t.key]: id })}
+                className="p-2 rounded-lg border flex items-center gap-2 text-left w-full min-h-[48px] theme-fade"
+                style={{
+                    background: won ? 'var(--accent-dim)' : 'var(--surface-2)',
+                    borderColor: won ? 'var(--accent)' : 'var(--border-strong)',
+                }}>
+                {team && <img src={team.logo} alt="" className="w-6 h-6 object-contain shrink-0" />}
+                {id ? (
+                    <span className="flex flex-col leading-tight min-w-0">
+                        <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{team ? place(id) : 'A definir'}</span>
+                        <span className="font-bold text-sm" style={{ color: won ? 'var(--accent)' : 'var(--text)' }}>
+                            {team?.name ?? rivalName}{won && <span className="sr-only"> (gana la serie)</span>}
+                        </span>
+                    </span>
+                ) : <span className="text-xs italic" style={{ color: 'var(--text-muted)' }}>A definir</span>}
+            </button>
         );
     };
 
-    if (league === 'nacional-b') {
-        return <NacionalBBracket qualifiedTeams={qualifiedTeams} TeamSlot={TeamSlot} />;
-    }
+    const ties = (stage: Stage) => stage.ties.map((t, i) => (
+        <div key={i} role="group" aria-label={`${stage.name}, cruce ${i + 1}`} className="flex flex-col gap-1">
+            {t.first ? [slot(t, t.first), slot(t, t.second)] : (
+                <>
+                    <div className="p-2 rounded-lg border min-h-[48px] flex items-center text-xs italic" style={{ borderColor: 'var(--border-strong)', color: 'var(--text-muted)' }}>A definir</div>
+                    <div className="p-2 rounded-lg border min-h-[48px] flex items-center text-xs italic" style={{ borderColor: 'var(--border-strong)', color: 'var(--text-muted)' }}>A definir</div>
+                </>
+            )}
+        </div>
+    ));
 
-    return <BMetroBracket qualifiedTeams={qualifiedTeams} TeamSlot={TeamSlot} />;
-};
-
-const NacionalBBracket = ({ qualifiedTeams, TeamSlot }: { qualifiedTeams: PlayoffBracketProps['qualifiedTeams'], TeamSlot: any }) => {
-    const [champion, setChampion] = useState<Team | null>(null);
-    const [reducidoWinners, setReducidoWinners] = useState<(Team | null)[]>(Array(7).fill(null));
-
-    const finalAscenso = { home: qualifiedTeams.A[0], away: qualifiedTeams.B[0] };
-    const reducidoMatches = [
-        { home: qualifiedTeams.A[1], away: qualifiedTeams.B[7] }, // 2A vs 8B
-        { home: qualifiedTeams.B[1], away: qualifiedTeams.A[7] }, // 2B vs 8A
-        { home: qualifiedTeams.A[2], away: qualifiedTeams.B[6] }, // 3A vs 7B
-        { home: qualifiedTeams.B[2], away: qualifiedTeams.A[6] }, // 3B vs 7A
-        { home: qualifiedTeams.A[3], away: qualifiedTeams.B[5] }, // 4A vs 6B
-        { home: qualifiedTeams.B[3], away: qualifiedTeams.A[5] }, // 4B vs 6A
-        { home: qualifiedTeams.A[4], away: qualifiedTeams.B[4] }, // 5A vs 5B
-    ];
+    const heading = (title: string, rule: string) => (
+        <div className="mb-3">
+            <h3 className="font-black text-sm uppercase tracking-wide" style={{ color: 'var(--text)' }}>{title}</h3>
+            <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>{rule}</p>
+        </div>
+    );
 
     return (
-        <div className="flex flex-col gap-12 p-4">
-            {/* FINAL 1ER ASCENSO */}
-            <div className="flex flex-col gap-4">
-                <h3 className="text-center font-black text-sm uppercase tracking-widest" style={{ color: '#FBBF24' }}>
-                    Final por el 1er Ascenso
-                </h3>
-                <div className="flex justify-center items-center gap-6">
-                    <TeamSlot team={finalAscenso.home} isWinner={champion?.id === finalAscenso.home?.id} onClick={() => setChampion(finalAscenso.home)} label="1° Zona A" />
-                    <span className="text-xl font-bold" style={{ color: 'var(--text-muted)' }}>vs</span>
-                    <TeamSlot team={finalAscenso.away} isWinner={champion?.id === finalAscenso.away?.id} onClick={() => setChampion(finalAscenso.away)} label="1° Zona B" />
+        <div className="space-y-4">
+            <div className="card theme-fade p-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                    {isFinal
+                        ? 'Tocá un equipo para hacerlo ganar la serie.'
+                        : 'Cruces provisorios: faltan partidos de la fase regular.'}
+                    {' '}El Reducido usa el formato de 2026, porque el reglamento 2027 todavía no se publicó.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => save(simulateBracket(league, A, B, picks))} className="btn-outline"><FastForward size={14} aria-hidden /> Simular llaves</button>
+                    <button type="button" onClick={() => save({})} className="btn-outline"><RotateCcw size={14} aria-hidden /> Limpiar</button>
                 </div>
-                {champion && (
-                    <div className="mt-4 text-center animate-in fade-in zoom-in">
-                        <Trophy style={{ color: '#FBBF24' }} className="mx-auto mb-2 drop-shadow-[0_0_15px_rgba(251,191,36,0.5)]" size={36} />
-                        <div className="text-xs uppercase tracking-widest font-bold mb-1" style={{ color: '#FBBF24' }}>Campeón y Asciende</div>
-                        <div className="text-xl font-black" style={{ color: 'var(--text)' }}>{champion.name}</div>
-                    </div>
-                )}
             </div>
 
-            <div className="h-px w-full" style={{ background: 'var(--border)' }} />
-
-            {/* REDUCIDO */}
-            <div>
-                <h3 className="text-center font-black text-sm uppercase mb-6 tracking-widest" style={{ color: 'var(--accent)' }}>
-                    Reducido (1ra Ronda)
+            <div className="card theme-fade p-4" role="status">
+                <h3 className="font-black text-sm uppercase tracking-wide mb-3 flex items-center gap-2">
+                    <ArrowUpCircle size={18} aria-hidden style={{ color: 'var(--gold)' }} /> Ascensos
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {reducidoMatches.map((match, i) => (
-                        <div key={i} className="flex flex-col gap-1 p-2 border rounded-xl" style={{ background: 'var(--surface)', borderColor: 'var(--border-strong)' }}>
-                            <TeamSlot team={match.home} isWinner={reducidoWinners[i]?.id === match.home?.id} onClick={() => {
-                                const newW = [...reducidoWinners]; newW[i] = match.home; setReducidoWinners(newW);
-                            }} label="Local (+ V. Deportiva)" />
-                            <TeamSlot team={match.away} isWinner={reducidoWinners[i]?.id === match.away?.id} onClick={() => {
-                                const newW = [...reducidoWinners]; newW[i] = match.away; setReducidoWinners(newW);
-                            }} label="Visitante" />
+                <ul className="grid sm:grid-cols-2 gap-3">
+                    {promoted.map((id, i) => {
+                        const team = teamOf(id);
+                        return (
+                            <li key={i} className="flex items-center gap-3">
+                                {team && <img src={team.logo} alt="" className="w-9 h-9 object-contain" />}
+                                <div>
+                                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{i ? 'Por el Reducido' : final ? 'Por la final' : 'Directo, primero de la tabla'}</p>
+                                    <p className="font-bold text-base">{team?.name ?? 'A definir'}</p>
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </div>
+
+            {final && (
+                <section className="card theme-fade p-4">
+                    {heading(final.name, final.rule)}
+                    <div className="max-w-sm">{ties(final)}</div>
+                </section>
+            )}
+
+            <section className="card theme-fade p-4" aria-label="Reducido">
+                {heading('Reducido por el segundo ascenso', 'Los cruces se reordenan en cada ronda: el mejor ubicado contra el peor.')}
+                <div className="grid gap-6 sm:grid-cols-2 xl:grid-flow-col xl:auto-cols-fr xl:grid-cols-none">
+                    {reducido.map(stage => (
+                        <div key={stage.id}>
+                            <h4 className="font-bold text-sm">{stage.name}</h4>
+                            <p className="text-xs mb-3 mt-0.5" style={{ color: 'var(--text-muted)' }}>{stage.rule}</p>
+                            <div className="flex flex-col gap-3">{ties(stage)}</div>
                         </div>
                     ))}
                 </div>
-            </div>
-        </div>
-    );
-};
+            </section>
 
-const BMetroBracket = ({ qualifiedTeams, TeamSlot }: { qualifiedTeams: PlayoffBracketProps['qualifiedTeams'], TeamSlot: any }) => {
-    const teams = qualifiedTeams.A; // 2nd to 9th
-    const [qWinners, setQWinners] = useState<(Team | null)[]>(Array(4).fill(null));
-    const [sWinners, setSWinners] = useState<(Team | null)[]>(Array(2).fill(null));
-    const [champion, setChampion] = useState<Team | null>(null);
-
-    const qMatches = [
-        { home: teams[0], away: teams[7] }, // 2 vs 9
-        { home: teams[3], away: teams[4] }, // 5 vs 6
-        { home: teams[1], away: teams[6] }, // 3 vs 8
-        { home: teams[2], away: teams[5] }, // 4 vs 7
-    ];
-
-    const handleAdvance = (stage: 'q' | 's' | 'f', i: number, w: Team) => {
-        if (stage === 'q') {
-            const next = [...qWinners]; next[i] = w; setQWinners(next);
-            setSWinners(Array(2).fill(null)); setChampion(null);
-        } else if (stage === 's') {
-            const next = [...sWinners]; next[i] = w; setSWinners(next);
-            setChampion(null);
-        } else {
-            setChampion(w);
-        }
-    };
-
-    return (
-        <div className="flex gap-8 overflow-x-auto p-4 min-w-[800px]">
-            <div className="flex flex-col justify-around gap-4">
-                <h3 className="text-center font-black text-xs uppercase mb-2" style={{ color: 'var(--text-faint)' }}>Cuartos</h3>
-                {qMatches.map((m, i) => (
-                    <div key={i} className="flex flex-col gap-1 relative">
-                        <TeamSlot team={m.home} isWinner={qWinners[i]?.id === m.home?.id} onClick={() => m.home && handleAdvance('q', i, m.home)} label="H" />
-                        <TeamSlot team={m.away} isWinner={qWinners[i]?.id === m.away?.id} onClick={() => m.away && handleAdvance('q', i, m.away)} label="A" />
-                        <div className="absolute -right-4 top-1/2 w-4 h-px" style={{ background: 'var(--border-strong)' }} />
-                    </div>
-                ))}
-            </div>
-            <div className="flex flex-col justify-around gap-4">
-                <h3 className="text-center font-black text-xs uppercase mb-2" style={{ color: 'var(--text-faint)' }}>Semi</h3>
-                {[0, 1].map(i => {
-                    const h = qWinners[i * 2]; const a = qWinners[i * 2 + 1];
-                    return (
-                        <div key={i} className="flex flex-col gap-1 relative">
-                            <TeamSlot team={h || undefined} isWinner={sWinners[i]?.id === h?.id} onClick={() => h && a && handleAdvance('s', i, h)} label="H" />
-                            <TeamSlot team={a || undefined} isWinner={sWinners[i]?.id === a?.id} onClick={() => h && a && handleAdvance('s', i, a)} label="A" />
-                            <div className="absolute -right-4 top-1/2 w-4 h-px" style={{ background: 'var(--border-strong)' }} />
-                        </div>
-                    );
-                })}
-            </div>
-            <div className="flex flex-col justify-around gap-4">
-                <h3 className="text-center font-black text-xs uppercase mb-2" style={{ color: 'var(--gold)' }}>Final Reducido</h3>
-                <div className="flex flex-col gap-1">
-                    <TeamSlot team={sWinners[0] || undefined} isWinner={champion?.id === sWinners[0]?.id} onClick={() => sWinners[0] && sWinners[1] && handleAdvance('f', 0, sWinners[0])} label="N" />
-                    <TeamSlot team={sWinners[1] || undefined} isWinner={champion?.id === sWinners[1]?.id} onClick={() => sWinners[0] && sWinners[1] && handleAdvance('f', 0, sWinners[1])} label="N" />
-                </div>
-                {champion && (
-                    <div className="text-center mt-4">
-                        <Trophy style={{ color: 'var(--gold)' }} className="mx-auto" size={24} />
-                        <div className="text-xs font-bold uppercase" style={{ color: 'var(--gold)' }}>Asciende</div>
-                        <div className="font-black text-sm">{champion.name}</div>
-                    </div>
-                )}
-            </div>
+            <section className="card theme-fade p-4">
+                {heading(promotions.name, promotions.rule)}
+                <div className="grid gap-4 sm:grid-cols-2">{ties(promotions)}</div>
+                <p className="text-xs mt-3" style={{ color: 'var(--text-muted)' }}>
+                    {league === 'nacional-b' && 'El rival depende de la afiliación de cada club y no está definido. '}
+                    El simulador usa un rival supuesto.
+                    {promotions.ties.map(t => t.winner && teamOf(t.first) && (
+                        <strong key={t.key} style={{ color: 'var(--text)' }}> {teamOf(t.first)!.name} {t.winner === RIVAL ? 'desciende' : 'se mantiene'}.</strong>
+                    ))}
+                </p>
+            </section>
         </div>
     );
 };

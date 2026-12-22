@@ -30,7 +30,7 @@ const DeltaBadge: React.FC<{ value: number; invert?: boolean }> = ({ value, inve
     const Icon = isPositive ? TrendingUp : isNegative ? TrendingDown : Minus;
 
     return (
-        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold font-mono" style={{ color }}>
+        <span className="inline-flex items-center gap-0.5 text-[11px] font-bold font-mono" style={{ color }}>
             <Icon size={10} />
             {value > 0 ? '+' : ''}{value.toFixed(1)}
         </span>
@@ -76,10 +76,10 @@ export const ImpactoEnTiempoReal: React.FC<Props> = memo(({ currentProjections, 
             <table className="w-full text-xs">
                 <thead>
                     <tr style={{ borderBottom: '2px solid var(--border)' }}>
-                        <th className="text-left px-2 py-2 font-black uppercase text-[9px] tracking-widest" style={{ color: 'var(--text-faint)' }}>Equipo</th>
-                        <th className="text-center px-2 py-2 font-black uppercase text-[9px]" style={{ color: accentColor }}>Campeón</th>
-                        <th className="text-center px-2 py-2 font-black uppercase text-[9px]" style={{ color: 'var(--win)' }}>Clasif.</th>
-                        <th className="text-center px-2 py-2 font-black uppercase text-[9px]" style={{ color: 'var(--loss)' }}>Descenso</th>
+                        <th className="text-left px-2 py-2 font-black uppercase text-[11px] tracking-widest" style={{ color: 'var(--text-faint)' }}>Equipo</th>
+                        <th className="text-center px-2 py-2 font-black uppercase text-[11px]" style={{ color: accentColor }}>Campeón</th>
+                        <th className="text-center px-2 py-2 font-black uppercase text-[11px]" style={{ color: 'var(--win)' }}>Clasif.</th>
+                        <th className="text-center px-2 py-2 font-black uppercase text-[11px]" style={{ color: 'var(--loss)' }}>Descenso</th>
                     </tr>
                 </thead>
                 <tbody>

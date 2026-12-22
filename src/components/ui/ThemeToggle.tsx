@@ -35,8 +35,9 @@ export function ThemeToggle() {
             style={{
                 background: 'var(--surface)',
                 borderColor: 'var(--border-strong)',
-                color: isDark ? '#FBBF24' : '#007ACC'
+                color: isDark ? 'var(--gold)' : 'var(--accent)'
             }}
+            aria-label={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
             title={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
         >
             {isDark ? <Sun size={18} /> : <Moon size={18} />}

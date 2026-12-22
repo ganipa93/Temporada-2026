@@ -1,11 +1,11 @@
-'use client';
+import type { Metadata } from 'next';
+import { TeamsPage } from '@/components/TeamsPage';
 
-import React from 'react';
-import { useTournament } from '@/hooks/useTournament';
-import { TeamsView } from '@/components/TeamsView';
+export const metadata: Metadata = {
+    title: 'Equipos de la Liga Profesional 2027',
+    description: 'Planteles y cuerpos técnicos de los 30 equipos de Primera.',
+};
 
-export default function EquiposPage() {
-    const { matches, getCombinedStats } = useTournament();
-    const teamsWithStats = React.useMemo(() => getCombinedStats(), [matches, getCombinedStats]);
-    return <TeamsView teams={teamsWithStats} />;
+export default function Page() {
+    return <TeamsPage />;
 }

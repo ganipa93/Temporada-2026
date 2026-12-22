@@ -12,7 +12,7 @@ import { EnVivo } from '@/components/simulacion/EnVivo';
 import { LayoutGrid, Trophy, PlayCircle, FastForward, RotateCcw, Medal, BarChart3, Radio } from 'lucide-react';
 
 import { isSingleTable, playoffSpots } from '@/lib/season';
-import { useLeague } from '@/components/providers/LeagueProvider';
+import { useLeague } from '@/hooks/useLeague';
 
 interface Props {
     tournament: 'apertura' | 'clausura';
@@ -25,14 +25,14 @@ export function TournamentPage({ tournament }: Props) {
     const {
         teams, matches,
         simulateMatch, simulateNextRound, simulateAll, resetTournament,
-        getStandings, bulkUpdateMatches
+        getStandings, bulkUpdateMatches, updateMatch, resultsUpdatedAt
     } = useTournament();
 
     const [activeTab, setActiveTab] = useState<SubTab>('regular');
     const [scheduleView, setScheduleView] = useState<'all' | 'unplayed'>('all');
     const [currentRound, setCurrentRound] = useState(1);
 
-    const accentColor = tournament === 'clausura' ? '#C084FC' : '#4FC3F7';
+    const accentColor = tournament === 'clausura' ? 'var(--purple)' : 'var(--accent)';
 
     const tournamentMatches = useMemo(() =>
         matches.filter(m => m.tournament === tournament).sort((a, b) => Number(a.id) - Number(b.id)),
@@ -45,13 +45,7 @@ export function TournamentPage({ tournament }: Props) {
     const standings = useMemo(() => getStandings(tournament), [matches, tournament]);
 
     const qualifiedTeams = useMemo(() => {
-        if (league === 'b-metro') {
-            return { A: standings.A.slice(1, 9), B: [] };
-        }
-        if (league === 'primera') {
-            return { A: standings.A.slice(0, playoffSpots(league)), B: [] };
-        }
-        return { A: standings.A.slice(0, 8), B: standings.B.slice(0, 8) };
+        return standings.A.slice(0, playoffSpots(league));
     }, [standings, league]);
 
     const handleSimulateNextRound = () => {
@@ -85,9 +79,10 @@ export function TournamentPage({ tournament }: Props) {
                     return (
                         <button key={id}
                             onClick={() => setActiveTab(id)}
+                            aria-pressed={active}
                             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide transition-all"
                             style={active
-                                ? { background: `${accentColor}15`, color: accentColor, boxShadow: `inset 0 -2px 0 ${accentColor}` }
+                                ? { background: `color-mix(in srgb, ${accentColor} 8%, transparent)`, color: accentColor, boxShadow: `inset 0 -2px 0 ${accentColor}` }
                                 : { color: 'var(--text-muted)' }
                             }>
                             {icon}{label}
@@ -102,8 +97,8 @@ export function TournamentPage({ tournament }: Props) {
                     <button onClick={() => simulateMatch(tournament)}
                         className="flex items-center gap-1.5 px-4 py-2 rounded-xl border text-xs font-bold transition-all hover:scale-[1.02]"
                         style={{
-                            background: `${accentColor}10`,
-                            borderColor: `${accentColor}30`,
+                            background: `color-mix(in srgb, ${accentColor} 6%, transparent)`,
+                            borderColor: `color-mix(in srgb, ${accentColor} 19%, transparent)`,
                             color: accentColor
                         }}>
                         <PlayCircle size={14} /> Simular Partido
@@ -111,8 +106,8 @@ export function TournamentPage({ tournament }: Props) {
                     <button onClick={handleSimulateNextRound}
                         className="flex items-center gap-1.5 px-4 py-2 rounded-xl border text-xs font-bold transition-all hover:scale-[1.02]"
                         style={{
-                            background: `${accentColor}10`,
-                            borderColor: `${accentColor}30`,
+                            background: `color-mix(in srgb, ${accentColor} 6%, transparent)`,
+                            borderColor: `color-mix(in srgb, ${accentColor} 19%, transparent)`,
                             color: accentColor
                         }}>
                         <FastForward size={14} /> Simular Fecha
@@ -120,8 +115,8 @@ export function TournamentPage({ tournament }: Props) {
                     <button onClick={() => simulateAll(tournament)}
                         className="flex items-center gap-1.5 px-4 py-2 rounded-xl border text-xs font-bold transition-all hover:scale-[1.02]"
                         style={{
-                            background: `${accentColor}10`,
-                            borderColor: `${accentColor}30`,
+                            background: `color-mix(in srgb, ${accentColor} 6%, transparent)`,
+                            borderColor: `color-mix(in srgb, ${accentColor} 19%, transparent)`,
                             color: accentColor
                         }}>
                         <FastForward size={14} /> Simular Todo
@@ -138,10 +133,10 @@ export function TournamentPage({ tournament }: Props) {
                     </button>
                     <div className="flex gap-1 p-0.5 rounded-lg" style={{ background: 'var(--surface-2)' }}>
                         {(['all', 'unplayed'] as const).map(v => (
-                            <button key={v} onClick={() => setScheduleView(v)}
-                                className="px-2.5 py-1 rounded-md text-[10px] font-bold transition-all"
+                            <button key={v} onClick={() => setScheduleView(v)} aria-pressed={scheduleView === v}
+                                className="px-2.5 py-1 rounded-md text-[11px] font-bold transition-all"
                                 style={scheduleView === v
-                                    ? { background: accentColor, color: '#0A1A2F' }
+                                    ? { background: accentColor, color: 'var(--on-accent)' }
                                     : { color: 'var(--text-muted)' }
                                 }>
                                 {v === 'all' ? 'Todos' : 'Pendientes'}
@@ -149,6 +144,20 @@ export function TournamentPage({ tournament }: Props) {
                         ))}
                     </div>
                 </div>
+            )}
+
+            {(activeTab === 'regular' || activeTab === 'proyecciones') && (
+                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                    {tournamentMatches.filter(m => m.isReal).length} partidos con resultado real; el resto se simula o se carga a mano.
+                    {resultsUpdatedAt
+                        ? ` Datos de ESPN, actualizados a las ${new Date(resultsUpdatedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })}.`
+                        : ' Todavía no se pudieron leer los resultados de ESPN.'}
+                </p>
+            )}
+            {activeTab === 'scorers' && (
+                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                    Los goles y las asistencias de jugadores son simulados. Rachas, equipos e historial incluyen los resultados reales.
+                </p>
             )}
 
             {/* Content area */}
@@ -184,6 +193,7 @@ export function TournamentPage({ tournament }: Props) {
                                 initialRound={currentRound}
                                 onRoundChange={setCurrentRound}
                                 onSimulate={(matchId) => simulateMatch(matchId)}
+                                onUpdate={updateMatch}
                                 theme={tournament === 'clausura' ? 'purple' : 'blue'}
                             />
                         </div>
@@ -191,14 +201,11 @@ export function TournamentPage({ tournament }: Props) {
                 )}
 
                 {activeTab === 'playoffs' && league === 'primera' && (
-                    <PrimeraBracket teams={qualifiedTeams.A} tournament={tournament} isFinal={canStartPlayoffs} />
+                    <PrimeraBracket teams={qualifiedTeams} tournament={tournament} isFinal={canStartPlayoffs} />
                 )}
 
                 {activeTab === 'playoffs' && league !== 'primera' && (
-                    <PlayoffBracket
-                        qualifiedTeams={qualifiedTeams}
-                        theme={tournament === 'clausura' ? 'purple' : 'blue'}
-                    />
+                    <PlayoffBracket A={standings.A} B={standings.B} isFinal={canStartPlayoffs} />
                 )}
 
                 {activeTab === 'scorers' && (

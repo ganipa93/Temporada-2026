@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import type { Team, Match } from '@/lib/types';
 import { TEAMS as PRIMERA_TEAMS } from '@/lib/data/primera/teams';
 import PRIMERA_FIXTURE from '@/lib/data/primera/official_fixture.json';
@@ -9,7 +9,9 @@ import B_METRO_FIXTURE from '@/lib/data/b-metro/official_fixture.json';
 
 import { byTable, isSingleTable, STORAGE } from '@/lib/season';
 import { getRating, sampleScore } from '@/lib/strength';
-import { useLeague } from '@/components/providers/LeagueProvider';
+import { applyResults } from '@/lib/results';
+import { useRealResults } from '@/hooks/useRealResults';
+import { useLeague } from '@/hooks/useLeague';
 
 const LEAGUES_DATA = {
     primera: { teams: PRIMERA_TEAMS, fixture: PRIMERA_FIXTURE as Match[] },
@@ -27,18 +29,16 @@ export const useTournament = () => {
     const { league: leagueId } = useLeague();
     const defaultData = LEAGUES_DATA[leagueId] || LEAGUES_DATA.primera;
     const [teams, setTeams] = useState<Team[]>(defaultData.teams);
-    const [matches, setMatches] = useState<Match[]>([]);
-    
-    // To ensure we reload if leagueId changes dynamically
-    const prevLeagueRef = useRef(leagueId);
+    const [storedMatches, setMatches] = useState<Match[]>([]);
+    const { data: real } = useRealResults(leagueId);
+
+    // Lo real siempre pisa lo simulado
+    const matches = useMemo(
+        () => applyResults(storedMatches, defaultData.teams, real?.results ?? []),
+        [storedMatches, defaultData, real]);
 
     // Initialize/Load Data
     useEffect(() => {
-        if (prevLeagueRef.current !== leagueId) {
-            prevLeagueRef.current = leagueId;
-            setMatches([]); // Reset before loading new league
-        }
-
         const { teams: lsTeamsKey, matches: lsMatchesKey } = storageKeys(leagueId);
         
         const storedTeamsRaw = localStorage.getItem(lsTeamsKey);
@@ -259,13 +259,15 @@ export const useTournament = () => {
         if (leagueId === 'primera') {
             localStorage.removeItem(STORAGE.apertura);
             localStorage.removeItem(STORAGE.clausura);
+        } else {
+            localStorage.removeItem(STORAGE.reducido(leagueId));
         }
         window.location.reload();
     };
 
     const updateMatch = (id: string, homeScore: number | null, awayScore: number | null) => {
         setMatches(prev => prev.map(m =>
-            m.id === id ? { ...m, homeScore, awayScore, isPlayed: homeScore !== null && awayScore !== null } : m
+            m.id === id && !m.isReal ? { ...m, homeScore, awayScore, isPlayed: homeScore !== null && awayScore !== null } : m
         ));
     };
 
@@ -440,6 +442,7 @@ export const useTournament = () => {
     return {
         teams,
         matches,
+        resultsUpdatedAt: real?.updatedAt,
         simulateMatch,
         simulateNextRound,
         simulateAll,

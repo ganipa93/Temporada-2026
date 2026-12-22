@@ -58,7 +58,7 @@ export const AnnualTable: React.FC<AnnualTableProps> = ({ teams, champions = [] 
                     <p className="text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.8)' }}>Posición acumulada · Apertura + Clausura</p>
                 </div>
 
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla">
                     <table className="w-full text-sm text-center compact-table">
                         <thead style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--border)' }}>
                             <tr>
@@ -108,13 +108,13 @@ export const AnnualTable: React.FC<AnnualTableProps> = ({ teams, champions = [] 
                                                     <img src={team.logo} alt={team.name} className="w-5 h-5 object-contain flex-shrink-0" />
                                                     <span className="font-semibold text-sm" style={{ color: 'var(--text)' }}>{team.name}</span>
                                                     {started && index === 0 && (
-                                                        <span className="text-[10px] px-1.5 py-0.5 rounded font-black uppercase"
+                                                        <span className="text-[11px] px-1.5 py-0.5 rounded font-black uppercase"
                                                             style={{ background: '#FBBF24', color: '#0A1A2F' }}>
                                                             1° Liga
                                                         </span>
                                                     )}
                                                     {zone.label && (
-                                                        <span className="text-[10px] px-1.5 py-0.5 rounded font-black uppercase text-white"
+                                                        <span className="text-[11px] px-1.5 py-0.5 rounded font-black uppercase text-white"
                                                             style={{ background: zone.badgeBg }}>
                                                             {zone.label}
                                                         </span>

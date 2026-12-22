@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import type { Team, Player } from '@/lib/types';
-import { useLeague } from '@/components/providers/LeagueProvider';
+import { useLeague } from '@/hooks/useLeague';
 import { Search, User, Users, Ghost, Layout, ChevronLeft, Building2 } from 'lucide-react';
 
 interface TeamsViewProps {
@@ -68,7 +68,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
                             </div>
                             <div className="mb-2">
                                 <h2 className="text-2xl font-black text-white tracking-tight leading-none">{selectedTeam.name}</h2>
-                                <p className="text-sm mt-0.5" style={{ color: 'rgba(255,255,255,0.5)' }}>{league === 'primera' ? 'Liga Profesional de Fútbol' : league === 'nacional-b' ? 'Primera Nacional' : 'Primera B Metropolitana'}</p>
+                                <p className="text-sm mt-0.5" style={{ color: 'rgba(255,255,255,0.8)' }}>{league === 'primera' ? 'Liga Profesional de Fútbol' : league === 'nacional-b' ? 'Primera Nacional' : 'Primera B Metropolitana'}</p>
                             </div>
                         </div>
                     </div>
@@ -76,7 +76,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
                     <div className="pt-12 p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
                         {/* Info */}
                         <div className="space-y-5">
-                            <h3 className="text-[10px] font-black uppercase tracking-widest pb-2"
+                            <h3 className="text-[11px] font-black uppercase tracking-widest pb-2"
                                 style={{ color: 'var(--text-faint)', borderBottom: '1px solid var(--border)' }}>
                                 Información General
                             </h3>
@@ -90,7 +90,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
                                     <div key={label} className="flex items-start gap-3">
                                         <div className="mt-0.5 flex-shrink-0">{icon}</div>
                                         <div>
-                                            <p className="text-[10px] uppercase font-semibold mb-0.5" style={{ color: 'var(--text-faint)' }}>{label}</p>
+                                            <p className="text-[11px] uppercase font-semibold mb-0.5" style={{ color: 'var(--text-faint)' }}>{label}</p>
                                             <p className="font-bold text-sm" style={{ color: 'var(--text)' }}>{value}</p>
                                             {sub && <p className="text-xs" style={{ color: 'var(--text-faint)' }}>{sub}</p>}
                                         </div>
@@ -123,7 +123,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
 
                         {/* Roster */}
                         <div className="md:col-span-2 space-y-5">
-                            <h3 className="text-[10px] font-black uppercase tracking-widest pb-2"
+                            <h3 className="text-[11px] font-black uppercase tracking-widest pb-2"
                                 style={{ color: 'var(--text-faint)', borderBottom: '1px solid var(--border)' }}>
                                 Plantel Profesional ({selectedTeam.players.length})
                             </h3>
@@ -138,7 +138,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
                                 {Object.entries(grouped).map(([pos, players]) =>
                                     players.length > 0 && (
                                         <div key={pos}>
-                                            <h4 className="text-[10px] font-black uppercase tracking-widest mb-2"
+                                            <h4 className="text-[11px] font-black uppercase tracking-widest mb-2"
                                                 style={{ color: 'var(--accent)' }}>
                                                 {posLabel[pos]}
                                             </h4>
@@ -150,29 +150,29 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
                                                         <div className="flex items-center justify-between mb-2">
                                                             <div>
                                                                 <p className="font-bold text-sm" style={{ color: 'var(--text)' }}>{player.name}</p>
-                                                                <p className="text-[10px]" style={{ color: 'var(--text-faint)' }}>
+                                                                <p className="text-[11px]" style={{ color: 'var(--text-faint)' }}>
                                                                     {player.age ? `${player.age} años` : 'Edad sin datos'} · {player.matchesPlayed} PJ
                                                                 </p>
                                                             </div>
-                                                            <span className="text-[9px] font-black px-2 py-1 rounded-md"
+                                                            <span className="text-[11px] font-black px-2 py-1 rounded-md"
                                                                 style={{ background: 'var(--accent-dim)', color: 'var(--accent)' }}>
                                                                 {pos === 'ND' ? '?' : pos}
                                                             </span>
                                                         </div>
                                                         <div className="flex gap-4 pt-2" style={{ borderTop: '1px solid var(--border)' }}>
-                                                            <div className="text-[10px] flex gap-1">
+                                                            <div className="text-[11px] flex gap-1">
                                                                 <span style={{ color: 'var(--text-faint)' }}>G:</span>
                                                                 <span className="font-bold" style={{ color: 'var(--accent)' }}>{player.goals}</span>
                                                             </div>
-                                                            <div className="text-[10px] flex gap-1">
+                                                            <div className="text-[11px] flex gap-1">
                                                                 <span style={{ color: 'var(--text-faint)' }}>A:</span>
                                                                 <span className="font-bold" style={{ color: 'var(--win)' }}>{player.assists}</span>
                                                             </div>
-                                                            <div className="text-[10px] flex gap-1">
+                                                            <div className="text-[11px] flex gap-1">
                                                                 <span style={{ color: 'var(--text-faint)' }}>TA:</span>
                                                                 <span className="font-bold" style={{ color: 'var(--gold)' }}>{player.yellowCards}</span>
                                                             </div>
-                                                            <div className="text-[10px] flex gap-1">
+                                                            <div className="text-[11px] flex gap-1">
                                                                 <span style={{ color: 'var(--text-faint)' }}>TR:</span>
                                                                 <span className="font-bold" style={{ color: 'var(--loss)' }}>{player.redCards}</span>
                                                             </div>
@@ -198,14 +198,15 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                     <h2 className="text-3xl font-black tracking-tighter uppercase" style={{ color: 'var(--text)' }}>Equipos</h2>
-                    <p className="text-sm mt-0.5" style={{ color: 'var(--text-muted)' }}>Explorá los planteles de la Liga Profesional</p>
+                    <p className="text-sm mt-0.5" style={{ color: 'var(--text-muted)' }}>Explorá los planteles de la categoría</p>
                 </div>
 
                 {/* Search */}
                 <div className="relative w-full md:w-72">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2" size={16} style={{ color: 'var(--text-faint)' }} />
                     <input
-                        type="text"
+                        type="search"
+                        aria-label="Buscar club"
                         placeholder="Buscar club..."
                         className="w-full rounded-xl pl-9 pr-4 py-2.5 text-sm border outline-none theme-fade"
                         style={{
@@ -243,7 +244,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
                             <p className="text-xs font-black uppercase tracking-tight leading-tight" style={{ color: 'var(--text)' }}>
                                 {team.name}
                             </p>
-                            <p className="text-[9px] font-bold uppercase tracking-widest mt-0.5" style={{ color: 'var(--text-faint)' }}>
+                            <p className="text-[11px] font-bold uppercase tracking-widest mt-0.5" style={{ color: 'var(--text-faint)' }}>
                                 {team.shortName}
                             </p>
                         </div>

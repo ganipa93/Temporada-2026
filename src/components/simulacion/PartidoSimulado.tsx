@@ -42,7 +42,7 @@ export const PartidoSimulado: React.FC<Props> = React.memo(({ lm, teams, accentC
             {isLive && (
                 <div className="absolute top-2 right-2 flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: '#EF4444' }} />
-                    <span className="text-[9px] font-black uppercase" style={{ color: '#EF4444' }}>
+                    <span className="text-[11px] font-black uppercase" style={{ color: 'var(--loss)' }}>
                         EN VIVO
                     </span>
                 </div>
@@ -51,7 +51,7 @@ export const PartidoSimulado: React.FC<Props> = React.memo(({ lm, teams, accentC
             {/* Finished badge */}
             {finished && (
                 <div className="absolute top-2 right-2">
-                    <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded"
+                    <span className="text-[11px] font-black uppercase px-1.5 py-0.5 rounded"
                         style={{ background: 'rgba(74,222,128,0.1)', color: 'var(--win)' }}>
                         FINAL
                     </span>
@@ -83,7 +83,7 @@ export const PartidoSimulado: React.FC<Props> = React.memo(({ lm, teams, accentC
                     </div>
                     <div className="flex items-center gap-1 mt-0.5">
                         {isLive && <Clock size={9} style={{ color: accentColor }} />}
-                        <span className="text-[9px] font-bold"
+                        <span className="text-[11px] font-bold"
                             style={{ color: isLive ? accentColor : 'var(--text-faint)' }}>
                             {isLive ? `${lm.minute}'` : STATUS_LABELS[lm.status] || ''}
                         </span>
@@ -103,7 +103,7 @@ export const PartidoSimulado: React.FC<Props> = React.memo(({ lm, teams, accentC
             {recentEvents.length > 0 && (
                 <div className="mt-2.5 pt-2 flex flex-wrap gap-1" style={{ borderTop: '1px solid var(--border)' }}>
                     {recentEvents.map((evt, i) => (
-                        <span key={i} className="text-[9px] px-1.5 py-0.5 rounded-full font-bold"
+                        <span key={i} className="text-[11px] px-1.5 py-0.5 rounded-full font-bold"
                             style={{
                                 background: evt.type === 'goal' ? 'rgba(74,222,128,0.1)' : 'rgba(239,68,68,0.1)',
                                 color: evt.type === 'goal' ? 'var(--win)' : 'var(--loss)',

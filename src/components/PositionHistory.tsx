@@ -29,17 +29,17 @@ export const PositionHistory: React.FC<PositionHistoryProps> = ({ teams, theme =
     const accentBg = accentBgMap[theme] || accentBgMap.blue;
 
     return (
-        <div className="p-4 bg-black/20 rounded-xl border border-white/5">
-            <div className="flex flex-wrap gap-2 mb-6 max-h-40 overflow-y-auto p-2 bg-black/40 rounded-lg">
+        <div className="p-4 bg-[var(--surface-2)] rounded-xl border border-[var(--border)]">
+            <div className="flex flex-wrap gap-2 mb-6 max-h-40 overflow-y-auto p-2 bg-[var(--surface-2)] rounded-lg">
                 {[...teams].sort((a, b) => a.name.localeCompare(b.name)).map(t => (
                     <button
                         key={t.id}
                         onClick={() => setSelectedTeam(t.id)}
                         className={clsx(
-                            "px-2 py-1 rounded text-[10px] font-bold transition-all flex items-center gap-1",
+                            "px-2 py-1 rounded text-[11px] font-bold transition-all flex items-center gap-1",
                             selectedTeam === t.id
                                 ? `${accentBg} text-white`
-                                : "bg-white/5 text-zinc-500 hover:text-zinc-300"
+                                : "bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]"
                         )}
                     >
                         <img src={t.logo} alt="" className="w-3 h-3 object-contain" />
@@ -48,25 +48,25 @@ export const PositionHistory: React.FC<PositionHistoryProps> = ({ teams, theme =
                 ))}
             </div>
 
-            <div className="relative h-64 w-full bg-black/40 rounded-lg border border-white/5 p-4 flex flex-col">
+            <div className="relative h-64 w-full bg-[var(--surface-2)] rounded-lg border border-[var(--border)] p-4 flex flex-col">
                 <div className="flex justify-between items-center mb-4">
-                    <h4 className="text-zinc-100 font-bold flex items-center gap-2">
+                    <h4 className="text-[var(--text)] font-bold flex items-center gap-2">
                         <img src={team.logo} alt="" className="w-5 h-5" />
                         {team.name}
                     </h4>
-                    <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold">Posición por Fecha</span>
+                    <span className="text-[11px] text-[var(--text-muted)] uppercase tracking-widest font-bold">Posición por Fecha</span>
                 </div>
 
                 <div className="flex-1 relative mt-2">
                     {/* Y-Axis Labels */}
-                    <div className="absolute left-0 top-0 bottom-0 w-6 flex flex-col justify-between text-[10px] text-zinc-500 font-mono">
+                    <div className="absolute left-0 top-0 bottom-0 w-6 flex flex-col justify-between text-[11px] text-[var(--text-muted)] font-mono">
                         {ticks.map(t => <span key={t}>{t}</span>)}
                     </div>
 
                     {/* Chart Area */}
-                    <div className="ml-8 mr-2 h-full relative border-l border-b border-white/10">
+                    <div className="ml-8 mr-2 h-full relative border-l border-b border-[var(--border-strong)]">
                         {history.length === 0 ? (
-                            <div className="absolute inset-0 flex items-center justify-center text-zinc-600 text-xs italic">
+                            <div className="absolute inset-0 flex items-center justify-center text-[var(--text-muted)] text-xs italic">
                                 Aún no hay datos de fechas jugadas
                             </div>
                         ) : (
@@ -107,7 +107,7 @@ export const PositionHistory: React.FC<PositionHistoryProps> = ({ teams, theme =
                     </div>
 
                     {/* X-Axis Labels */}
-                    <div className="ml-8 mr-2 flex justify-between text-[10px] text-zinc-600 font-mono mt-1">
+                    <div className="ml-8 mr-2 flex justify-between text-[11px] text-[var(--text-muted)] font-mono mt-1">
                         <span>F1</span>
                         {history.length > 2 && <span>F{Math.ceil(history.length / 2)}</span>}
                         {history.length > 0 && <span>F{history.length}</span>}

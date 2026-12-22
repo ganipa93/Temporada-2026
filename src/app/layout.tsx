@@ -7,8 +7,6 @@ export const metadata: Metadata = {
   description: 'Fixture completo, playoffs, promedios y Copa Argentina 2027. Simulación y análisis predictivo del fútbol argentino. Probabilidades en tiempo real, Monte Carlo, y datos en vivo.',
 };
 
-import { LeagueProvider } from '@/components/providers/LeagueProvider';
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" suppressHydrationWarning>
@@ -20,9 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen antialiased">
         <QueryProvider>
-          <LeagueProvider>
-            {children}
-          </LeagueProvider>
+          {children}
         </QueryProvider>
       </body>
     </html>

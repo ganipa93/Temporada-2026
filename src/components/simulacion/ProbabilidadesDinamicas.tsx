@@ -27,8 +27,8 @@ const Section: React.FC<{
         <div className="px-4 py-2.5 flex items-center justify-between"
             style={{ borderBottom: '1px solid var(--border)', background: 'linear-gradient(135deg, var(--surface-2) 0%, var(--surface) 100%)' }}>
             <div className="flex items-center gap-2">
-                <span className="p-1 rounded-lg" style={{ background: `${accent}15`, color: accent }}>{icon}</span>
-                <h4 className="text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text)' }}>{title}</h4>
+                <span className="p-1 rounded-lg" style={{ background: `color-mix(in srgb, ${accent} 8%, transparent)`, color: accent }}>{icon}</span>
+                <h4 className="text-[11px] font-black uppercase tracking-widest" style={{ color: 'var(--text)' }}>{title}</h4>
             </div>
             {badge}
         </div>
@@ -65,8 +65,8 @@ export const ProbabilidadesDinamicas: React.FC<Props> = memo(({
             {/* Impact table */}
             <Section title="Impacto en Tiempo Real" icon={<Zap size={14} />} accent={accentColor}
                 badge={isRecalculating ? (
-                    <span className="text-[9px] font-bold px-2 py-0.5 rounded-full animate-pulse"
-                        style={{ background: `${accentColor}15`, color: accentColor }}>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full animate-pulse"
+                        style={{ background: `color-mix(in srgb, ${accentColor} 8%, transparent)`, color: accentColor }}>
                         Recalculando...
                     </span>
                 ) : undefined}>
@@ -83,7 +83,7 @@ export const ProbabilidadesDinamicas: React.FC<Props> = memo(({
             </Section>
 
             {/* Relegation chart */}
-            <Section title="Riesgo Descenso — En Vivo" icon={<AlertTriangle size={14} />} accent="#EF4444">
+            <Section title="Riesgo Descenso — En Vivo" icon={<AlertTriangle size={14} />} accent="var(--loss)">
                 <ProbabilidadDescenso projections={projections} />
             </Section>
         </div>

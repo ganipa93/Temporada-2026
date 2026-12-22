@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react';
 import type { Match, Team } from '@/lib/types';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { roundNote, SEASON } from '@/lib/season';
-import { useLeague } from '@/components/providers/LeagueProvider';
+import { useLeague } from '@/hooks/useLeague';
 import clsx from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -14,6 +14,12 @@ const formatDay = (iso?: string) => {
     if (!iso) return null;
     const [, m, d] = iso.slice(0, 10).split('-').map(Number);
     return `${d} ${MONTHS[m - 1]}`;
+};
+
+/** Horario confirmado, en hora de Argentina: '24 ene 17:00' */
+const formatKickoff = (iso: string) => {
+    const d = new Date(new Date(iso).getTime() - 3 * 3_600_000).toISOString();
+    return `${formatDay(d)} ${d.slice(11, 16)}`;
 };
 
 interface MatchListProps {
@@ -44,6 +50,9 @@ export const MatchList: React.FC<MatchListProps> = ({
         [matches, viewRound]
     );
 
+    // Con datos oficiales de la fecha, la aclaración deja de hacer falta
+    const note = currentMatches.some(m => m.isReal || m.kickoff) ? null : roundNote(league, viewRound);
+
     // B Metro: con 23 equipos, uno queda libre por fecha
     const resting = league === 'b-metro'
         ? teams.find(t => !currentMatches.some(m => m.homeTeamId === t.id || m.awayTeamId === t.id))
@@ -53,7 +62,7 @@ export const MatchList: React.FC<MatchListProps> = ({
     const prevRound = () => { const pr = Math.max(viewRound - 1, 1); setViewRound(pr); onRoundChange?.(pr); };
 
     const isBlue = theme === 'blue';
-    const accentHex = isBlue ? '#4FC3F7' : '#C084FC';
+    const accentHex = isBlue ? 'var(--accent)' : 'var(--purple)';
     const headerGradient = isBlue
         ? 'linear-gradient(135deg, #0D2240 0%, #1C3A5C 100%)'
         : 'linear-gradient(135deg, #2D1458 0%, #3B1873 100%)';
@@ -77,7 +86,7 @@ export const MatchList: React.FC<MatchListProps> = ({
                 </button>
 
                 <div className="text-center">
-                    <p className="text-[10px] uppercase tracking-widest font-semibold text-white/80">
+                    <p className="text-[11px] uppercase tracking-widest font-semibold text-white/80">
                         {league !== 'primera' ? 'Torneo' : matches[0]?.tournament === 'clausura' ? 'Clausura' : 'Apertura'} {SEASON}
                     </p>
                     <h2 className="text-lg font-black text-white tracking-wide">Fecha {viewRound}</h2>
@@ -97,9 +106,9 @@ export const MatchList: React.FC<MatchListProps> = ({
                 </button>
             </div>
 
-            {roundNote(league, viewRound) && (
+            {note && (
                 <p className="px-4 py-2 text-xs" style={{ color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}>
-                    {roundNote(league, viewRound)}
+                    {note}
                 </p>
             )}
 
@@ -141,18 +150,18 @@ export const MatchList: React.FC<MatchListProps> = ({
                                     {/* Time / Status */}
                                     <div className="text-center">
                                         {match.isPlayed ? (
-                                            <span className="text-[9px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded"
+                                            <span className="text-[11px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded"
                                                 style={{ background: 'var(--accent-dim)', color: 'var(--accent)' }}>
-                                                Final
+                                                {match.isReal ? 'Final' : 'Simul.'}
                                             </span>
                                         ) : (
-                                            <span className="text-xs font-bold" style={{ color: 'var(--text-muted)' }}>{formatDay(match.date) ?? '-'}</span>
+                                            <span className="text-xs font-bold" style={{ color: 'var(--text-muted)' }}>{match.kickoff ? formatKickoff(match.kickoff) : formatDay(match.date) ?? '-'}</span>
                                         )}
                                         {match.isProvisional && (
-                                            <span className="block mt-1 text-[10px] font-bold" style={{ color: 'var(--gold)' }}>A confirmar</span>
+                                            <span className="block mt-1 text-[11px] font-bold" style={{ color: 'var(--gold)' }}>A confirmar</span>
                                         )}
                                         {match.isClasico && (
-                                            <span className="block mt-1 text-[10px] font-bold" style={{ color: 'var(--gold)' }}>Clásico</span>
+                                            <span className="block mt-1 text-[11px] font-bold" style={{ color: 'var(--gold)' }}>Clásico</span>
                                         )}
                                     </div>
 
@@ -169,7 +178,7 @@ export const MatchList: React.FC<MatchListProps> = ({
                                     {/* Score */}
                                     <div className="flex items-center gap-1 min-w-[72px] justify-center">
                                         <input
-                                            type="number" min="0"
+                                            type="number" min="0" readOnly={match.isReal}
                                             className={clsx(
                                                 'w-8 h-8 text-center font-bold rounded-lg text-sm border outline-none transition-all theme-fade',
                                                 match.isPlayed ? 'font-black' : ''
@@ -186,7 +195,7 @@ export const MatchList: React.FC<MatchListProps> = ({
                                         />
                                         <span className="text-xs font-bold" style={{ color: 'var(--text-faint)' }}>:</span>
                                         <input
-                                            type="number" min="0"
+                                            type="number" min="0" readOnly={match.isReal}
                                             className={clsx(
                                                 'w-8 h-8 text-center font-bold rounded-lg text-sm border outline-none transition-all theme-fade',
                                                 match.isPlayed ? 'font-black' : ''
@@ -207,7 +216,7 @@ export const MatchList: React.FC<MatchListProps> = ({
                                                 onClick={() => onSimulate(match.id)}
                                                 title="Simular"
                                                 aria-label={`Simular ${home.name} contra ${away.name}`}
-                                                className="absolute right-2 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity text-xs font-bold px-2 py-1 rounded-md"
+                                                className="absolute right-1 opacity-60 group-hover:opacity-100 focus:opacity-100 transition-opacity text-xs font-bold px-2 py-1 rounded-md"
                                                 style={{ background: 'var(--accent-dim)', color: 'var(--accent)' }}
                                             >
                                                 ▶

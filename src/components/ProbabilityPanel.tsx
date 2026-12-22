@@ -3,7 +3,7 @@
 import React, { useState, useMemo, lazy, Suspense } from 'react';
 import type { Team, Match } from '@/lib/types';
 import { useMonteCarloSimulation } from '@/hooks/useMonteCarloSimulation';
-import { useLeague } from '@/components/providers/LeagueProvider';
+import { useLeague } from '@/hooks/useLeague';
 import { SEASON } from '@/lib/season';
 import { TrendingUp, Shield, AlertTriangle, BarChart3 } from 'lucide-react';
 
@@ -44,10 +44,10 @@ const Section: React.FC<{
                 background: 'linear-gradient(135deg, var(--surface-2) 0%, var(--surface) 100%)',
                 borderBottom: '1px solid var(--border)',
             }}>
-            <span className="p-1.5 rounded-lg" style={{ background: `${accent}18`, color: accent }}>{icon}</span>
+            <span className="p-1.5 rounded-lg" style={{ background: `color-mix(in srgb, ${accent} 9%, transparent)`, color: accent }}>{icon}</span>
             <div>
                 <h3 className="text-xs font-black uppercase tracking-widest leading-none" style={{ color: 'var(--text)' }}>{title}</h3>
-                {subtitle && <p className="text-[9px] mt-0.5" style={{ color: 'var(--text-faint)' }}>{subtitle}</p>}
+                {subtitle && <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-faint)' }}>{subtitle}</p>}
             </div>
         </div>
         <div className="p-5">
@@ -75,7 +75,7 @@ export const ProbabilityPanel: React.FC<Props> = ({ teams, matches, tournament, 
     const projections = useMonteCarloSimulation(teams, matches, tournament, qualifySpots);
     const [selectedZone, setSelectedZone] = useState<'all' | 'A' | 'B'>('all');
 
-    const accentColor = tournament === 'clausura' ? '#C084FC' : '#4FC3F7';
+    const accentColor = tournament === 'clausura' ? 'var(--purple)' : 'var(--accent)';
 
     const filtered = useMemo(() =>
         selectedZone === 'all' ? projections : projections.filter(p => p.zone === selectedZone),
@@ -119,16 +119,16 @@ export const ProbabilityPanel: React.FC<Props> = ({ teams, matches, tournament, 
                             <div className="w-20 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--surface-2)' }}>
                                 <div className="h-full rounded-full transition-all duration-700" style={{ width: `${playedPct}%`, background: accentColor }} />
                             </div>
-                            <span className="text-[10px] font-bold" style={{ color: 'var(--text-faint)' }}>{playedPct}%</span>
+                            <span className="text-[11px] font-bold" style={{ color: 'var(--text-faint)' }}>{playedPct}%</span>
                         </div>
 
                         {/* Zone filter */}
                         {!singleTable && <div className="flex p-0.5 rounded-lg gap-0.5" style={{ background: 'var(--surface-2)' }}>
                             {(['all', 'A', 'B'] as const).map(z => (
                                 <button key={z} onClick={() => setSelectedZone(z)}
-                                    className="px-3 py-1 rounded-md text-[10px] font-bold uppercase transition-all"
+                                    className="px-3 py-1 rounded-md text-[11px] font-bold uppercase transition-all"
                                     style={selectedZone === z
-                                        ? { background: accentColor, color: '#0A1A2F', boxShadow: `0 2px 8px ${accentColor}40` }
+                                        ? { background: accentColor, color: 'var(--on-accent)', boxShadow: `0 2px 8px color-mix(in srgb, ${accentColor} 25%, transparent)` }
                                         : { color: 'var(--text-muted)' }
                                     }>
                                     {z === 'all' ? 'Todas' : `Zona ${z}`}
@@ -156,7 +156,7 @@ export const ProbabilityPanel: React.FC<Props> = ({ teams, matches, tournament, 
                     title="Riesgo de Zona Baja"
                     subtitle="Chance de terminar en los últimos 3"
                     icon={<AlertTriangle size={16} />}
-                    accent="#EF4444"
+                    accent="var(--loss)"
                 >
                     <ProbabilidadDescenso projections={filtered} />
                 </Section>
@@ -167,7 +167,7 @@ export const ProbabilityPanel: React.FC<Props> = ({ teams, matches, tournament, 
                 title="Chances de Clasificación"
                 subtitle={`Top ${qualifySpots} → Playoffs · Top 4 → Mejor cabeza de serie`}
                 icon={<Shield size={16} />}
-                accent="#4ADE80"
+                accent="var(--win)"
             >
                 <ProbabilidadClasificacion showZone={!singleTable} projections={filtered} accentColor={accentColor} />
             </Section>

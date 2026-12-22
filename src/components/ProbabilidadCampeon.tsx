@@ -58,14 +58,14 @@ export const ProbabilidadCampeon: React.FC<Props> = memo(({ projections, accentC
                         label={{ position: 'right', fill: accentColor, fontSize: 11, fontWeight: 900, formatter: (v: any) => `${v}%` }}>
                         {data.map((entry, i) => (
                             <Cell key={entry.teamId}
-                                fill={i === 0 ? accentColor : `${accentColor}${Math.round(80 - i * 5).toString(16).padStart(2, '0')}`} />
+                                fill={accentColor} fillOpacity={i === 0 ? 1 : 0.6 - i * 0.03} />
                         ))}
                     </Bar>
                 </BarChart>
             </ResponsiveContainer>
 
             {/* Extra context */}
-            <div className="flex flex-wrap gap-4 mt-3 px-2 text-[10px]" style={{ color: 'var(--text-faint)' }}>
+            <div className="flex flex-wrap gap-4 mt-3 px-2 text-[11px]" style={{ color: 'var(--text-faint)' }}>
                 {data.slice(0, 3).map(d => (
                     <div key={d.teamId} className="flex items-center gap-1.5">
                         <img src={d.logo} alt="" className="w-3.5 h-3.5 object-contain" />

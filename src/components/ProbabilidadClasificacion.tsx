@@ -69,18 +69,18 @@ export const ProbabilidadClasificacion: React.FC<Props> = memo(({ projections, a
             </div>
 
             {/* Full table */}
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla">
                 <table className="w-full text-xs">
                     <thead>
                         <tr style={{ borderBottom: '2px solid var(--border)' }}>
-                            <th className="text-left px-2 py-2.5 font-black uppercase text-[10px] tracking-widest" style={{ color: 'var(--text-faint)' }}>#</th>
-                            <th className="text-left px-2 py-2.5 font-black uppercase text-[10px] tracking-widest" style={{ color: 'var(--text-faint)' }}>Equipo</th>
-                            {showZone && <th className="text-center px-2 py-2.5 font-black uppercase text-[10px] tracking-widest" style={{ color: 'var(--text-faint)' }}>Z</th>}
-                            <th className="text-center px-2 py-2.5 font-black uppercase text-[10px] tracking-widest" style={{ color: 'var(--text-faint)' }}>Pts</th>
-                            <th className="text-center px-2 py-2.5 font-black uppercase text-[10px] tracking-widest hidden sm:table-cell" style={{ color: 'var(--text-faint)' }}>Avg Pts</th>
-                            <th className="px-2 py-2.5 font-black uppercase text-[10px] tracking-widest w-28 hidden md:table-cell" style={{ color: 'var(--text-faint)' }}>Progreso</th>
-                            <th className="text-center px-2 py-2.5 font-black uppercase text-[10px] tracking-widest" style={{ color: 'var(--win)' }}>Top 4</th>
-                            <th className="text-center px-2 py-2.5 font-black uppercase text-[10px] tracking-widest" style={{ color: accentColor }}>Clasif.</th>
+                            <th className="text-left px-2 py-2.5 font-black uppercase text-[11px] tracking-widest" style={{ color: 'var(--text-faint)' }}>#</th>
+                            <th className="text-left px-2 py-2.5 font-black uppercase text-[11px] tracking-widest" style={{ color: 'var(--text-faint)' }}>Equipo</th>
+                            {showZone && <th className="text-center px-2 py-2.5 font-black uppercase text-[11px] tracking-widest" style={{ color: 'var(--text-faint)' }}>Z</th>}
+                            <th className="text-center px-2 py-2.5 font-black uppercase text-[11px] tracking-widest" style={{ color: 'var(--text-faint)' }}>Pts</th>
+                            <th className="text-center px-2 py-2.5 font-black uppercase text-[11px] tracking-widest hidden sm:table-cell" style={{ color: 'var(--text-faint)' }}>Avg Pts</th>
+                            <th className="px-2 py-2.5 font-black uppercase text-[11px] tracking-widest w-28 hidden md:table-cell" style={{ color: 'var(--text-faint)' }}>Progreso</th>
+                            <th className="text-center px-2 py-2.5 font-black uppercase text-[11px] tracking-widest" style={{ color: 'var(--win)' }}>Top 4</th>
+                            <th className="text-center px-2 py-2.5 font-black uppercase text-[11px] tracking-widest" style={{ color: accentColor }}>Clasif.</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -99,7 +99,7 @@ export const ProbabilidadClasificacion: React.FC<Props> = memo(({ projections, a
                                         <span className="font-bold" style={{ color: 'var(--text)' }}>{t.shortName}</span>
                                     </div>
                                 </td>
-                                {showZone && <td className="text-center px-2 py-2.5 font-mono text-[10px]" style={{ color: 'var(--text-faint)' }}>{t.zone}</td>}
+                                {showZone && <td className="text-center px-2 py-2.5 font-mono text-[11px]" style={{ color: 'var(--text-faint)' }}>{t.zone}</td>}
                                 <td className="text-center px-2 py-2.5 font-bold" style={{ color: 'var(--text)' }}>{t.currentPts}</td>
                                 <td className="text-center px-2 py-2.5 hidden sm:table-cell" style={{ color: 'var(--text-muted)' }}>{t.avgPts}</td>
                                 <td className="px-2 py-2.5 hidden md:table-cell">

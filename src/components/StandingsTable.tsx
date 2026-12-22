@@ -5,7 +5,7 @@ import type { Team } from '@/lib/types';
 import clsx from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PLAYOFF_SPOTS } from '@/lib/season';
-import { useLeague } from '@/components/providers/LeagueProvider';
+import { useLeague } from '@/hooks/useLeague';
 
 interface StandingsTableProps {
     zoneName: string;
@@ -18,7 +18,7 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ zoneName, teams,
     const { league } = useLeague();
     
     // Accent colours from design system (reflect CSS vars in JS for gradients)
-    const accentHex = isBlue ? '#4FC3F7' : '#C084FC';
+    const accentHex = isBlue ? 'var(--accent)' : 'var(--purple)';
     const headerGradient = isBlue
         ? 'linear-gradient(135deg, #0D2240 0%, #1C3A5C 100%)'
         : 'linear-gradient(135deg, #2D1458 0%, #3B1873 100%)';
@@ -26,22 +26,22 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ zoneName, teams,
     const getPositionIndicator = (index: number, totalTeams: number) => {
         if (league === 'b-metro') {
             if (index === 0) return { bg: '#FBBF24', color: '#0A1A2F', glow: true }; // Ascenso Directo
-            if (index > 0 && index < 9) return { bg: accentHex, color: '#0A1A2F', glow: true }; // Reducido (2 al 9)
-            if (index >= totalTeams - 2) return { bg: 'var(--loss)', color: '#FFFFFF', glow: false }; // Descenso (Últimos 2)
+            if (index > 0 && index < 9) return { bg: accentHex, color: 'var(--on-accent)', glow: true }; // Reducido (2 al 9)
+            if (index >= totalTeams - 2) return { bg: 'var(--loss)', color: 'var(--bg)', glow: false }; // Descenso (Últimos 2)
             if (index === totalTeams - 3) return { bg: '#FB923C', color: '#0A1A2F', glow: false }; // Promoción
             return { bg: 'transparent', color: 'var(--text-faint)', glow: false };
         }
         if (league === 'nacional-b') {
             if (index === 0) return { bg: '#FBBF24', color: '#0A1A2F', glow: true }; // Final
-            if (index > 0 && index < 8) return { bg: accentHex, color: '#0A1A2F', glow: true }; // Reducido
-            if (index >= totalTeams - 2) return { bg: 'var(--loss)', color: '#FFFFFF', glow: false }; // Descenso
+            if (index > 0 && index < 8) return { bg: accentHex, color: 'var(--on-accent)', glow: true }; // Reducido
+            if (index >= totalTeams - 2) return { bg: 'var(--loss)', color: 'var(--bg)', glow: false }; // Descenso
             if (index === totalTeams - 3) return { bg: '#FB923C', color: '#0A1A2F', glow: false }; // Promoción
             return { bg: 'transparent', color: 'var(--text-faint)', glow: false };
         }
         // Primera Division
         const isPlayoffs = index < PLAYOFF_SPOTS;
         return isPlayoffs
-            ? { bg: accentHex, color: '#0A1A2F', glow: true }
+            ? { bg: accentHex, color: 'var(--on-accent)', glow: true }
             : { bg: 'transparent', color: 'var(--text-faint)', glow: false };
     };
 
@@ -55,7 +55,7 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ zoneName, teams,
                 transition={{ delay: i * 0.06 }}
                 className={clsx(
                     'inline-flex items-center justify-center w-4 h-4 md:w-5 md:h-5 rounded-full',
-                    'text-[8px] md:text-[10px] font-black text-white badge-' + res
+                    'text-[11px] md:text-[11px] font-black text-white badge-' + res
                 )}
             >
                 {labels[res] ?? res}
@@ -75,7 +75,7 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ zoneName, teams,
                     <h3 className="font-bold text-white text-base md:text-lg tracking-tight">{zoneName}</h3>
                 </div>
                 <span className="text-xs font-semibold uppercase tracking-widest hidden sm:block"
-                    style={{ color: 'rgba(255,255,255,0.4)' }}>
+                    style={{ color: 'rgba(255,255,255,0.8)' }}>
                     {league === 'primera' ? 'Liga Profesional' : league === 'nacional-b' ? 'Primera Nacional' : 'Primera B Metropolitana'}
                 </span>
             </div>
@@ -109,7 +109,7 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ zoneName, teams,
             )}
 
             {/* Table */}
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla">
                 <table className="w-full text-sm text-left compact-table">
                     <thead>
                         <tr style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--border)' }}>
@@ -153,7 +153,7 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ zoneName, teams,
                                         {/* # */}
                                         <td className="px-3 py-2.5 text-center">
                                             <span
-                                                className="inline-flex items-center justify-center w-5 h-5 md:w-6 md:h-6 rounded-full text-[10px] md:text-xs font-bold"
+                                                className="inline-flex items-center justify-center w-5 h-5 md:w-6 md:h-6 rounded-full text-[11px] md:text-xs font-bold"
                                                 style={{ 
                                                     background: indicator.bg, 
                                                     color: indicator.color 

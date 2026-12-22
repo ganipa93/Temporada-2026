@@ -68,22 +68,22 @@ export const MenuFechas: React.FC<Props> = React.memo(({ matches, tournament, se
             <div className="px-4 py-3 flex items-center justify-between"
                 style={{ borderBottom: '1px solid var(--border)' }}>
                 <div className="flex items-center gap-2">
-                    <h3 className="text-[10px] font-black uppercase tracking-widest"
+                    <h3 className="text-[11px] font-black uppercase tracking-widest"
                         style={{ color: 'var(--text-faint)' }}>
                         Seleccionar Fecha
                     </h3>
-                    <span className="text-[9px] font-bold px-2 py-0.5 rounded-full"
-                        style={{ background: `${accentColor}15`, color: accentColor }}>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full"
+                        style={{ background: `color-mix(in srgb, ${accentColor} 8%, transparent)`, color: accentColor }}>
                         {completedCount}/{rounds.length} completadas
                     </span>
                 </div>
                 <div className="flex items-center gap-1">
-                    <button onClick={() => scroll('left')}
+                    <button onClick={() => scroll('left')} aria-label="Ver fechas anteriores"
                         className="p-1 rounded-md transition-colors hover:opacity-80"
                         style={{ color: 'var(--text-faint)' }}>
                         <ChevronLeft size={14} />
                     </button>
-                    <button onClick={() => scroll('right')}
+                    <button onClick={() => scroll('right')} aria-label="Ver fechas siguientes"
                         className="p-1 rounded-md transition-colors hover:opacity-80"
                         style={{ color: 'var(--text-faint)' }}>
                         <ChevronRight size={14} />
@@ -114,9 +114,11 @@ export const MenuFechas: React.FC<Props> = React.memo(({ matches, tournament, se
                             key={r.round}
                             data-round={r.round}
                             onClick={() => onSelectRound(r.round)}
+                            aria-pressed={isActive}
+                            aria-label={`Fecha ${r.round}, ${r.status === 'complete' ? 'completa' : `faltan ${r.pending} partidos`}`}
                             className="flex-shrink-0 flex flex-col items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition-all"
                             style={{
-                                background: isActive ? `${accentColor}20` : 'transparent',
+                                background: isActive ? `color-mix(in srgb, ${accentColor} 13%, transparent)` : 'transparent',
                                 border: isActive ? `2px solid ${accentColor}` : '2px solid transparent',
                                 color: isActive ? accentColor : 'var(--text-muted)',
                                 minWidth: 56,
@@ -134,7 +136,7 @@ export const MenuFechas: React.FC<Props> = React.memo(({ matches, tournament, se
                                 ) : (
                                     <span className="w-1.5 h-1.5 rounded-full" style={{ background: statusColors.pending }} />
                                 )}
-                                <span className="text-[8px] font-bold"
+                                <span className="text-[11px] font-bold"
                                     style={{ color: statusColors[r.status] }}>
                                     {r.status === 'complete' ? 'OK' : `${r.pending}`}
                                 </span>

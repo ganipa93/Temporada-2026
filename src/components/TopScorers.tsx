@@ -57,7 +57,7 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
     };
 
     const accentTextMap = {
-        blue: "text-blue-400",
+        blue: "text-[var(--accent)]",
         emerald: "text-emerald-400",
         purple: "text-purple-400"
     };
@@ -92,7 +92,7 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
             <div className={`p-3 md:p-4 border-b ${headerClass}`}
                 style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
                 <div className="flex flex-wrap gap-2">
-                    <div className="flex gap-2 p-1 bg-black/40 rounded-lg w-fit">
+                    <div className="flex gap-2 p-1 bg-[var(--surface-2)] rounded-lg w-fit">
                         {(['goals', 'assists', 'streaks', 'teams', 'history'] as const).map(stat => (
                             <button
                                 key={stat}
@@ -101,7 +101,7 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
                                     "px-3 py-1.5 rounded-md text-xs font-bold transition-all",
                                     activeStat === stat
                                         ? `${accentBgClass} text-white shadow-lg`
-                                        : "text-zinc-500 hover:text-zinc-300 hover:bg-white/5"
+                                        : "text-[var(--text-muted)] hover:text-[var(--text)]"
                                 )}
                             >
                                 {statLabels[stat]}
@@ -110,7 +110,7 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
                     </div>
 
                     {activeStat === 'teams' && (
-                        <div className="flex gap-2 p-1 bg-black/40 rounded-lg w-fit">
+                        <div className="flex gap-2 p-1 bg-[var(--surface-2)] rounded-lg w-fit">
                             {(['home', 'away', 'avgGoals'] as const).map(type => (
                                 <button
                                     key={type}
@@ -119,7 +119,7 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
                                         "px-3 py-1.5 rounded-md text-xs font-bold transition-all",
                                         teamStatType === type
                                             ? `${accentBgClass} text-white shadow-lg`
-                                            : "text-zinc-500 hover:text-zinc-300 hover:bg-white/5"
+                                            : "text-[var(--text-muted)] hover:text-[var(--text)]"
                                     )}
                                 >
                                     {teamStatLabels[type]}
@@ -129,7 +129,7 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
                     )}
 
                     {activeStat === 'streaks' && (
-                        <div className="flex gap-2 p-1 bg-black/40 rounded-lg w-fit">
+                        <div className="flex gap-2 p-1 bg-[var(--surface-2)] rounded-lg w-fit">
                             {(['win', 'unbeaten', 'loss'] as const).map(type => (
                                 <button
                                     key={type}
@@ -138,7 +138,7 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
                                         "px-3 py-1.5 rounded-md text-xs font-bold transition-all",
                                         streakType === type
                                             ? `${accentBgClass} text-white shadow-lg`
-                                            : "text-zinc-500 hover:text-zinc-300 hover:bg-white/5"
+                                            : "text-[var(--text-muted)] hover:text-[var(--text)]"
                                     )}
                                 >
                                     {type === 'win' ? 'Victorias' : type === 'unbeaten' ? 'Invictos' : 'Derrotas'}
@@ -152,9 +152,9 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
             {activeStat === 'history' ? (
                 <PositionHistory teams={teams} theme={theme} />
             ) : activeStat === 'teams' ? (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de estadísticas">
                     <table className="w-full text-sm text-left">
-                        <thead className="bg-black/20 text-zinc-400 uppercase text-xs font-semibold">
+                        <thead className="bg-[var(--surface-2)] text-[var(--text-muted)] uppercase text-xs font-semibold">
                             {teamStatType === 'avgGoals' ? (
                                 <tr>
                                     <th className="px-4 py-3 text-center w-12">#</th>
@@ -176,15 +176,15 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
                                 </tr>
                             )}
                         </thead>
-                        <tbody className="divide-y divide-white/5">
+                        <tbody className="divide-y divide-[var(--border)]">
                             {sortedTeams.map((team, index) => {
                                 const s = teamStatType === 'home' ? team.homeStats : team.awayStats;
                                 return (
-                                    <tr key={team.id} className="hover:bg-white/5 transition-colors">
-                                        <td className="px-4 py-3 text-center text-zinc-500 font-mono">
+                                    <tr key={team.id} className="hover:bg-[var(--surface-2)] transition-colors">
+                                        <td className="px-4 py-3 text-center text-[var(--text-muted)] font-mono">
                                             {index + 1}
                                         </td>
-                                        <td className="px-4 py-3 font-medium text-zinc-200">
+                                        <td className="px-4 py-3 font-medium text-[var(--text)]">
                                             <div className="flex items-center gap-2">
                                                 <img src={team.logo} alt={team.shortName} className="w-5 h-5 object-contain" />
                                                 <span>{team.name}</span>
@@ -192,19 +192,19 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
                                         </td>
                                         {teamStatType === 'avgGoals' ? (
                                             <>
-                                                <td className="px-4 py-3 text-center text-zinc-400">{team.stats.played}</td>
-                                                <td className="px-4 py-3 text-center text-zinc-400">{team.stats.gf}</td>
+                                                <td className="px-4 py-3 text-center text-[var(--text-muted)]">{team.stats.played}</td>
+                                                <td className="px-4 py-3 text-center text-[var(--text-muted)]">{team.stats.gf}</td>
                                                 <td className={`px-4 py-3 text-center font-bold text-lg ${accentTextClass}`}>
                                                     {(team.stats.gf / (team.stats.played || 1)).toFixed(2)}
                                                 </td>
                                             </>
                                         ) : (
                                             <>
-                                                <td className="px-4 py-3 text-center text-zinc-400">{s.played}</td>
-                                                <td className="px-4 py-3 text-center text-zinc-400">{s.won}</td>
-                                                <td className="px-4 py-3 text-center text-zinc-400">{s.drawn}</td>
-                                                <td className="px-4 py-3 text-center text-zinc-400">{s.lost}</td>
-                                                <td className="px-4 py-3 text-center text-zinc-400">{s.gf}-{s.gc}</td>
+                                                <td className="px-4 py-3 text-center text-[var(--text-muted)]">{s.played}</td>
+                                                <td className="px-4 py-3 text-center text-[var(--text-muted)]">{s.won}</td>
+                                                <td className="px-4 py-3 text-center text-[var(--text-muted)]">{s.drawn}</td>
+                                                <td className="px-4 py-3 text-center text-[var(--text-muted)]">{s.lost}</td>
+                                                <td className="px-4 py-3 text-center text-[var(--text-muted)]">{s.gf}-{s.gc}</td>
                                                 <td className={`px-4 py-3 text-center font-bold text-lg ${accentTextClass}`}>
                                                     {s.pts}
                                                 </td>
@@ -218,26 +218,26 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
                 </div>
             ) : activeStat === 'streaks' ? (
                 sortedTeams.length === 0 ? (
-                    <div className="text-center p-12 text-zinc-500">
+                    <div className="text-center p-12 text-[var(--text-muted)]">
                         <p>Aún no hay rachas de {streakLabels[streakType].toLowerCase()} registradas.</p>
                     </div>
                 ) : (
-                    <div className="overflow-x-auto">
+                    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de estadísticas">
                         <table className="w-full text-sm text-left">
-                            <thead className="bg-black/20 text-zinc-400 uppercase text-xs font-semibold">
+                            <thead className="bg-[var(--surface-2)] text-[var(--text-muted)] uppercase text-xs font-semibold">
                                 <tr>
                                     <th className="px-4 py-3 text-center w-12">#</th>
                                     <th className="px-4 py-3">Club</th>
                                     <th className="px-4 py-3 text-center w-32">{streakLabels[streakType]}</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-white/5">
+                            <tbody className="divide-y divide-[var(--border)]">
                                 {sortedTeams.map((team, index) => (
-                                    <tr key={team.id} className="hover:bg-white/5 transition-colors">
-                                        <td className="px-4 py-3 text-center text-zinc-500 font-mono">
+                                    <tr key={team.id} className="hover:bg-[var(--surface-2)] transition-colors">
+                                        <td className="px-4 py-3 text-center text-[var(--text-muted)] font-mono">
                                             {index + 1}
                                         </td>
-                                        <td className="px-4 py-3 font-medium text-zinc-200">
+                                        <td className="px-4 py-3 font-medium text-[var(--text)]">
                                             <div className="flex items-center gap-2">
                                                 <img src={team.logo} alt={team.shortName} className="w-5 h-5 object-contain" />
                                                 <span>{team.name}</span>
@@ -253,13 +253,13 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
                     </div>
                 )
             ) : sortedPlayers.length === 0 ? (
-                <div className="text-center p-12 text-zinc-500">
+                <div className="text-center p-12 text-[var(--text-muted)]">
                     <p>Aún no hay {statLabels[activeStat].toLowerCase()} registrados.</p>
                 </div>
             ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de estadísticas">
                     <table className="w-full text-sm text-left">
-                        <thead className="bg-black/20 text-zinc-400 uppercase text-xs font-semibold">
+                        <thead className="bg-[var(--surface-2)] text-[var(--text-muted)] uppercase text-xs font-semibold">
                             <tr>
                                 <th className="px-4 py-3 text-center w-12">#</th>
                                 <th className="px-4 py-3">Jugador</th>
@@ -286,7 +286,7 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
                                         </td>
                                         <td className="px-3 md:px-4 py-2.5 font-medium text-sm" style={{ color: 'var(--text)' }}>
                                             {player.name}
-                                            <span className="ml-1.5 text-[9px] px-1 py-0.5 rounded uppercase font-bold"
+                                            <span className="ml-1.5 text-[11px] px-1 py-0.5 rounded uppercase font-bold"
                                                 style={{ background: 'var(--surface-2)', color: 'var(--text-faint)' }}>{player.position}</span>
                                         </td>
                                         <td className="px-3 md:px-4 py-2.5 text-sm" style={{ color: 'var(--text-muted)' }}>

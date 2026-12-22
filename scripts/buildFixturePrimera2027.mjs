@@ -3,7 +3,7 @@
  * Fuente: sorteo oficial AFA, 22/12/2026
  * https://www.afa.com.ar/es/posts/sorteo-de-la-liga-profesional-2027
  * El último partido de cada fecha es el clásico / emparejamiento.
- * Uso: node scripts/buildFixture2027.mjs
+ * Uso: node scripts/buildFixturePrimera2027.mjs
  */
 import { writeFileSync } from 'node:fs';
 

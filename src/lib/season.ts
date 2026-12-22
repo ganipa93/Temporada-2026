@@ -23,6 +23,7 @@ export const STORAGE = {
     apertura: 'knockout_2027_apertura',
     clausura: 'knockout_2027_clausura',
     copa: 'knockout_2027_copa',
+    reducido: (league: LeagueId) => `reducido_2027_${league}`,
 } as const;
 
 /** Llave de octavos por posición: 1°-16°, 8°-9°, 4°-13°, 5°-12° / 2°-15°, 7°-10°, 3°-14°, 6°-11°. */

@@ -54,7 +54,7 @@ export const ProbabilidadDescenso: React.FC<Props> = memo(({ projections }) => {
                     <Tooltip content={<CustomTooltip />} cursor={false} />
                     <ReferenceLine x={50} stroke="var(--loss)" strokeDasharray="3 3" strokeOpacity={0.4} />
                     <Bar dataKey="bottom3Pct" radius={[0, 6, 6, 0]} animationDuration={800}
-                        label={{ position: 'right', fill: '#EF4444', fontSize: 11, fontWeight: 900, formatter: (v: any) => `${v}%` }}>
+                        label={{ position: 'right', fill: 'var(--loss)', fontSize: 11, fontWeight: 900, formatter: (v: any) => `${v}%` }}>
                         {data.map((entry, i) => {
                             const intensity = Math.round(200 - (i / data.length) * 100);
                             return <Cell key={entry.teamId} fill={`rgb(239, ${68 + i * 5}, ${68 + i * 8})`}
@@ -68,7 +68,7 @@ export const ProbabilidadDescenso: React.FC<Props> = memo(({ projections }) => {
             {data.filter(d => d.bottom3Pct >= 40).length > 0 && (
                 <div className="flex flex-wrap gap-2 mt-3 px-2">
                     {data.filter(d => d.bottom3Pct >= 40).map(d => (
-                        <span key={d.teamId} className="text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1"
+                        <span key={d.teamId} className="text-[11px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1"
                             style={{ background: 'rgba(239,68,68,0.12)', color: 'var(--loss)', border: '1px solid rgba(239,68,68,0.2)' }}>
                             <img src={d.logo} alt="" className="w-3 h-3 object-contain" />
                             {d.shortName} — {d.bottom3Pct}%

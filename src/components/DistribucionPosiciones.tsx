@@ -13,12 +13,12 @@ interface Props {
 
 /* Heatmap cell color engine */
 const heatCell = (pct: number, accent: string): { bg: string; text: string } => {
-    if (pct >= 40) return { bg: accent, text: '#0A1A2F' };
-    if (pct >= 25) return { bg: `${accent}B3`, text: '#FFF' };
-    if (pct >= 15) return { bg: `${accent}80`, text: '#FFF' };
-    if (pct >= 8) return { bg: `${accent}40`, text: 'var(--text)' };
-    if (pct >= 3) return { bg: `${accent}20`, text: 'var(--text-muted)' };
-    if (pct > 0) return { bg: `${accent}0D`, text: 'var(--text-faint)' };
+    if (pct >= 40) return { bg: accent, text: 'var(--on-accent)' };
+    if (pct >= 25) return { bg: `color-mix(in srgb, ${accent} 90%, var(--surface))`, text: 'var(--on-accent)' };
+    if (pct >= 15) return { bg: `color-mix(in srgb, ${accent} 40%, transparent)`, text: 'var(--text)' };
+    if (pct >= 8) return { bg: `color-mix(in srgb, ${accent} 25%, transparent)`, text: 'var(--text)' };
+    if (pct >= 3) return { bg: `color-mix(in srgb, ${accent} 13%, transparent)`, text: 'var(--text)' };
+    if (pct > 0) return { bg: `color-mix(in srgb, ${accent} 5%, transparent)`, text: 'var(--text-muted)' };
     return { bg: 'transparent', text: 'var(--text-faint)' };
 };
 
@@ -37,7 +37,7 @@ export const DistribucionPosiciones: React.FC<Props> = memo(({ projections, acce
         <div>
             {/* Legend */}
             <div className="flex items-center gap-3 mb-3 px-1">
-                <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: 'var(--text-faint)' }}>
+                <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: 'var(--text-faint)' }}>
                     Intensidad:
                 </span>
                 {[3, 8, 15, 25, 40].map(v => {
@@ -45,15 +45,15 @@ export const DistribucionPosiciones: React.FC<Props> = memo(({ projections, acce
                     return (
                         <div key={v} className="flex items-center gap-1">
                             <div className="w-4 h-3 rounded-sm" style={{ background: c.bg }} />
-                            <span className="text-[8px]" style={{ color: 'var(--text-faint)' }}>{v}%</span>
+                            <span className="text-[11px]" style={{ color: 'var(--text-faint)' }}>{v}%</span>
                         </div>
                     );
                 })}
             </div>
 
             {/* Grid */}
-            <div className="overflow-x-auto -mx-4 px-4">
-                <table className="w-full text-[10px] border-collapse" style={{ minWidth: posCount * 36 + 120 }}>
+            <div className="overflow-x-auto -mx-4 px-4" tabIndex={0} role="region" aria-label="Distribución de posiciones">
+                <table className="w-full text-[11px] border-collapse" style={{ minWidth: posCount * 36 + 120 }}>
                     <thead>
                         <tr>
                             <th className="text-left px-2 py-2 font-black uppercase tracking-widest sticky left-0 z-10"
@@ -81,7 +81,7 @@ export const DistribucionPosiciones: React.FC<Props> = memo(({ projections, acce
                                     <div className="flex items-center gap-1.5 min-w-[90px]">
                                         <img src={t.logo} alt="" className="w-4 h-4 object-contain flex-shrink-0" />
                                         <span className="font-bold truncate" style={{ color: 'var(--text)' }}>{t.shortName}</span>
-                                        {showZone && <span className="text-[8px] opacity-40 ml-0.5">{t.zone}</span>}
+                                        {showZone && <span className="text-[11px] opacity-40 ml-0.5">{t.zone}</span>}
                                     </div>
                                 </td>
                                 {t.positionDist.map((pct, i) => {

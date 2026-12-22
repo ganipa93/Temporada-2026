@@ -24,13 +24,13 @@ export const PromediosTable: React.FC<PromediosTableProps> = ({ teams }) => {
                         <h2 className="font-black text-white uppercase tracking-widest text-xs">Tabla de Promedios</h2>
                         <p className="text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.8)' }}>Descenso por Rendimiento — Temporadas 2025/26/27</p>
                     </div>
-                    <span className="text-[10px] px-2 py-1 rounded-full font-bold uppercase tracking-wider"
+                    <span className="text-[11px] px-2 py-1 rounded-full font-bold uppercase tracking-wider"
                         style={{ background: 'rgba(239,68,68,0.2)', color: '#F87171', border: '1px solid rgba(239,68,68,0.3)' }}>
                         Zona de Descenso
                     </span>
                 </div>
 
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla">
                     <table className="w-full text-sm text-center compact-table">
                         <thead style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--border)' }}>
                             <tr>
@@ -68,8 +68,8 @@ export const PromediosTable: React.FC<PromediosTableProps> = ({ teams }) => {
                                                         {team.name}
                                                     </span>
                                                     {isDesc && (
-                                                        <span className="text-[9px] px-1 py-0.5 rounded font-black uppercase text-white"
-                                                            style={{ background: 'var(--loss)' }}>
+                                                        <span className="text-[11px] px-1 py-0.5 rounded font-black uppercase"
+                                                            style={{ color: 'var(--bg)', background: 'var(--loss)' }}>
                                                             ▼ DESC
                                                         </span>
                                                     )}
