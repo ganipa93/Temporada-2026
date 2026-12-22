@@ -17,9 +17,9 @@ const LEAGUES_DATA = {
     'b-metro': { teams: B_METRO_TEAMS, fixture: B_METRO_FIXTURE as Match[] }
 };
 
-// Primera cambió de temporada: clave nueva para no levantar datos guardados de 2026
+// Primera y Nacional cambiaron de temporada: clave nueva para no levantar datos guardados de 2026
 const storageKeys = (leagueId: string) => {
-    const suffix = leagueId === 'primera' ? 'primera_2027_v1' : `${leagueId}_v9`;
+    const suffix = leagueId === 'b-metro' ? `${leagueId}_v9` : `${leagueId}_2027_v1`;
     return { teams: `tournament_teams_${suffix}`, matches: `tournament_matches_${suffix}` };
 };
 
@@ -68,9 +68,9 @@ export const useTournament = () => {
                 const sourceTeam = CURRENT_TEAMS.find(t => t.id === st.id);
                 if (!sourceTeam) return st;
 
-                // Primera: plantel, técnico y promedios siempre salen del código;
+                // Primera y Nacional: plantel, técnico y promedios siempre salen del código;
                 // solo se conservan las estadísticas simuladas de cada jugador.
-                if (leagueId === 'primera') {
+                if (leagueId !== 'b-metro') {
                     const saved = new Map(st.players.map(p => [p.id, p]));
                     return {
                         ...sourceTeam,
@@ -81,15 +81,10 @@ export const useTournament = () => {
                     };
                 }
 
-                // If stored team has no players, or we are in B Metro (just updated), 
-                // we might want to take the fresh roster and stats.
-                const shouldRefreshRoster = st.players.length === 0 || leagueId === 'b-metro';
-
                 return {
                     ...st,
                     apiId: sourceTeam.apiId,
-                    // If refreshing, take source players. Otherwise, keep current but maybe update metadata.
-                    players: shouldRefreshRoster ? sourceTeam.players : st.players
+                    players: sourceTeam.players
                 };
             });
 

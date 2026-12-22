@@ -31,7 +31,7 @@ export default function TournamentLayout({ children }: { children: React.ReactNo
             navFilter: (items: typeof NAV_ITEMS) => items
         },
         'nacional-b': {
-            title: 'Primera Nacional 2026',
+            title: 'Primera Nacional 2027',
             subtitle: 'Segunda División de Argentina',
             theme: 'linear-gradient(90deg, #34d399 0%, #059669 50%, #10b981 100%)',
             iconColor: '#10b981',

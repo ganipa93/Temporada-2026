@@ -57,6 +57,7 @@ export interface Team {
     awayStats: Team['stats'];
     positionHistory: number[];
     averages: AverageStats;
+    rating?: number; // puntos por partido supuestos, si no alcanza con los promedios
 }
 
 export interface Match {
@@ -70,6 +71,7 @@ export interface Match {
     tournament: 'apertura' | 'clausura';
     date?: string; // ISO
     isClasico?: boolean; // clásico o emparejamiento: se repite en el Clausura con la localía invertida
+    isProvisional?: boolean; // cruce no confirmado
     type?: 'regular' | 'interzonal' | 'interzonal_special'; // Optional to maintain compat
 }
 

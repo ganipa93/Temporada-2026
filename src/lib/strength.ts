@@ -13,7 +13,8 @@ const PROMOTED = 1.0;
 export const LOWER_DIVISION = 0.6;
 
 /** Puntos por partido: 60% temporada 2026, 40% temporada 2025. null = liga sin datos. */
-export function getRating({ averages: a }: Pick<Team, 'averages'>): number | null {
+export function getRating({ averages: a, rating }: Pick<Team, 'averages' | 'rating'>): number | null {
+    if (rating !== undefined) return rating;
     if (a.pj2026 === undefined) return null;
     const p25 = a.pts2025 !== null && a.pj2025 > 0 ? a.pts2025 / a.pj2025 : null;
     const p26 = a.pts2026 != null && a.pj2026 > 0 ? a.pts2026 / a.pj2026 : null;

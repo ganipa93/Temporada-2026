@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import type { Match, Team } from '@/lib/types';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { SEASON } from '@/lib/season';
+import { roundNote, seasonOf } from '@/lib/season';
 import { useLeague } from '@/components/providers/LeagueProvider';
 import clsx from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -73,10 +73,10 @@ export const MatchList: React.FC<MatchListProps> = ({
 
                 <div className="text-center">
                     <p className="text-[10px] uppercase tracking-widest font-semibold text-white/80">
-                        {matches[0]?.tournament === 'clausura' ? 'Clausura' : 'Apertura'} {league === 'primera' ? SEASON : 2026}
+                        {league !== 'primera' ? 'Torneo' : matches[0]?.tournament === 'clausura' ? 'Clausura' : 'Apertura'} {seasonOf(league)}
                     </p>
                     <h2 className="text-lg font-black text-white tracking-wide">Fecha {viewRound}</h2>
-                    {league === 'primera' && currentMatches[0]?.date && (
+                    {league !== 'b-metro' && currentMatches[0]?.date && (
                         <p className="text-xs text-white/80">Fin de semana del {formatDay(currentMatches[0].date)}</p>
                     )}
                 </div>
@@ -91,6 +91,12 @@ export const MatchList: React.FC<MatchListProps> = ({
                     <ChevronRight size={20} />
                 </button>
             </div>
+
+            {roundNote(league, viewRound) && (
+                <p className="px-4 py-2 text-xs" style={{ color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}>
+                    {roundNote(league, viewRound)}
+                </p>
+            )}
 
             {/* Match List */}
             <AnimatePresence mode="wait">
@@ -130,6 +136,9 @@ export const MatchList: React.FC<MatchListProps> = ({
                                             </span>
                                         ) : (
                                             <span className="text-xs font-bold" style={{ color: 'var(--text-muted)' }}>{formatDay(match.date) ?? '-'}</span>
+                                        )}
+                                        {match.isProvisional && (
+                                            <span className="block mt-1 text-[10px] font-bold" style={{ color: 'var(--gold)' }}>A confirmar</span>
                                         )}
                                         {match.isClasico && (
                                             <span className="block mt-1 text-[10px] font-bold" style={{ color: 'var(--gold)' }}>Clásico</span>

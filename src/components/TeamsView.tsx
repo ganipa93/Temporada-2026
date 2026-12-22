@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import type { Team, Player } from '@/lib/types';
+import { useLeague } from '@/components/providers/LeagueProvider';
 import { Search, User, Users, Ghost, Layout, ChevronLeft, Building2 } from 'lucide-react';
 
 interface TeamsViewProps {
@@ -9,6 +10,7 @@ interface TeamsViewProps {
 }
 
 export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
+    const { league } = useLeague();
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedTeamId, setSelectedTeamId] = useState<string | null>(null);
 
@@ -66,7 +68,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
                             </div>
                             <div className="mb-2">
                                 <h2 className="text-2xl font-black text-white tracking-tight leading-none">{selectedTeam.name}</h2>
-                                <p className="text-sm mt-0.5" style={{ color: 'rgba(255,255,255,0.5)' }}>Liga Profesional de Fútbol</p>
+                                <p className="text-sm mt-0.5" style={{ color: 'rgba(255,255,255,0.5)' }}>{league === 'primera' ? 'Liga Profesional de Fútbol' : league === 'nacional-b' ? 'Primera Nacional' : 'Primera B Metropolitana'}</p>
                             </div>
                         </div>
                     </div>
@@ -127,7 +129,9 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
                             </h3>
                             {selectedTeam.averages.pj2026 !== undefined && (
                                 <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                                    Actualizado al 22/12/2026, con los pases confirmados. El mercado sigue abierto.
+                                    {selectedTeam.players.length > 0
+                                        ? 'Actualizado al 22/12/2026, con los pases confirmados. El mercado sigue abierto.'
+                                        : 'Todavía no hay datos del plantel.'}
                                 </p>
                             )}
                             <div className="space-y-5">

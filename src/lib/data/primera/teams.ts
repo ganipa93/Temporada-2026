@@ -571,7 +571,6 @@ export const TEAMS: Team[] = [
             { id: '292118', name: 'Franco Watson', position: 'MID', age: 24, goals: 0, assists: 0, yellowCards: 0, redCards: 0, matchesPlayed: 0 },
             { id: '376477', name: 'Thiago Laplace', position: 'MID', age: 20, goals: 0, assists: 0, yellowCards: 0, redCards: 0, matchesPlayed: 0 },
             { id: '382831', name: 'Agustín Medina', position: 'MID', age: 20, goals: 0, assists: 0, yellowCards: 0, redCards: 0, matchesPlayed: 0 },
-            { id: '410593', name: 'Ragnheidur Jónsdóttir', position: 'MID', age: 20, goals: 0, assists: 0, yellowCards: 0, redCards: 0, matchesPlayed: 0 },
             { id: '79072', name: 'Juan Mujica', position: 'MID', age: 19, goals: 0, assists: 0, yellowCards: 0, redCards: 0, matchesPlayed: 0 },
             { id: '336893', name: 'Ian López', position: 'MID', age: 19, goals: 0, assists: 0, yellowCards: 0, redCards: 0, matchesPlayed: 0 },
             { id: '421453', name: 'Tiago Domínguez', position: 'MID', age: 17, goals: 0, assists: 0, yellowCards: 0, redCards: 0, matchesPlayed: 0 },

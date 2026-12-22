@@ -1,15 +1,23 @@
 import type { Team } from '@/lib/types';
 
-/** Reglas de la temporada 2027 de la Liga Profesional (tabla única, 30 equipos). */
+/** Primera (tabla única, 30 equipos) y Primera Nacional (dos zonas de 18) ya están en 2027. */
 export const SEASON = 2027;
 export const PLAYOFF_SPOTS = 16;
 
 export type LeagueId = 'primera' | 'nacional-b' | 'b-metro';
 
-export const seasonOf = (league: LeagueId) => (league === 'primera' ? SEASON : 2026);
+export const seasonOf = (league: LeagueId) => (league === 'b-metro' ? 2026 : SEASON);
 /** Primera (desde 2027) y B Metro se juegan en una sola tabla. */
 export const isSingleTable = (league: LeagueId) => league !== 'nacional-b';
 export const playoffSpots = (league: LeagueId) => (league === 'primera' ? PLAYOFF_SPOTS : 8);
+
+/** Aclaración sobre lo que no está publicado o confirmado de una fecha. */
+export function roundNote(league: LeagueId, round: number): string | null {
+    if (league !== 'nacional-b') return null;
+    if (round === 7 || round === 25) return 'Fecha interzonal. La localía todavía no se publicó: puede cambiar.';
+    if (round === 18 || round === 36) return 'Cruces deducidos: son los que faltaban en el fixture publicado.';
+    return null;
+}
 
 export const STORAGE = {
     apertura: 'knockout_2027_apertura',

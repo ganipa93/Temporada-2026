@@ -103,12 +103,13 @@ export const ProbabilityPanel: React.FC<Props> = ({ teams, matches, tournament, 
                         <div className="flex items-center gap-2 mb-1">
                             <BarChart3 size={18} style={{ color: accentColor }} />
                             <h2 className="text-sm font-black uppercase tracking-widest" style={{ color: accentColor }}>
-                                Proyecciones — {tournament} {seasonOf(league)}
+                                Proyecciones — {league === 'primera' ? tournament : 'torneo'} {seasonOf(league)}
                             </h2>
                         </div>
                         <p className="text-[11px]" style={{ color: 'var(--text-faint)' }}>
                             Basado en <strong style={{ color: 'var(--text-muted)' }}>1.000 simulaciones Monte Carlo</strong> · {unplayedCount} partidos restantes
                             {league === 'primera' && ' · Cada equipo pesa según sus puntos de 2025 y 2026'}
+                            {league === 'nacional-b' && ' · Cada equipo pesa según sus puntos de 2026. Descendidos y ascendidos llevan un valor supuesto'}
                         </p>
                     </div>
 
