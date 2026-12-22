@@ -19,7 +19,7 @@ const INITIAL_STREAKS = {
 export const TEAMS: Team[] = [
     {
         id: 'boca',
-        apiId: 451,
+        apiId: 5,
         name: 'Boca Juniors',
         shortName: 'BOC',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/5.png',
@@ -104,7 +104,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'central-cba',
-        apiId: 477,
+        apiId: 11989,
         name: 'Central Córdoba',
         shortName: 'CCO',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/11989.png',
@@ -161,7 +161,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'defensa',
-        apiId: 445,
+        apiId: 8950,
         name: 'Defensa y Justicia',
         shortName: 'DYJ',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/8950.png',
@@ -218,7 +218,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'riestra',
-        apiId: 460,
+        apiId: 17702,
         name: 'Dep. Riestra',
         shortName: 'RIE',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/17702.png',
@@ -273,7 +273,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'estudiantes',
-        apiId: 437,
+        apiId: 8,
         name: 'Estudiantes (LP)',
         shortName: 'EST',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/8.png',
@@ -342,7 +342,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'gimnasia-m',
-        apiId: 440,
+        apiId: 11972,
         name: 'Gimnasia (M)',
         shortName: 'GYM',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/11972.png',
@@ -392,7 +392,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'independiente',
-        apiId: 453,
+        apiId: 11,
         name: 'Independiente',
         shortName: 'IND',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/11.png',
@@ -468,7 +468,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'instituto',
-        apiId: 470,
+        apiId: 2975,
         name: 'Instituto',
         shortName: 'INS',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/2975.png',
@@ -522,7 +522,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'lanus',
-        apiId: 465,
+        apiId: 12,
         name: 'Lanús',
         shortName: 'LAN',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/12.png',
@@ -588,7 +588,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'newells',
-        apiId: 474,
+        apiId: 14,
         name: 'Newell\'s Old Boys',
         shortName: 'NOB',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/14.png',
@@ -647,7 +647,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'platense',
-        apiId: 468,
+        apiId: 7764,
         name: 'Platense',
         shortName: 'PLA',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/7764.png',
@@ -707,7 +707,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'san-lorenzo',
-        apiId: 458,
+        apiId: 18,
         name: 'San Lorenzo',
         shortName: 'SLO',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/18.png',
@@ -759,7 +759,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'talleres',
-        apiId: 462,
+        apiId: 19,
         name: 'Talleres (C)',
         shortName: 'TAL',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/19.png',
@@ -816,7 +816,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'union',
-        apiId: 441,
+        apiId: 20,
         name: 'Unión',
         shortName: 'UNI',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/20.png',
@@ -873,7 +873,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'velez',
-        apiId: 478,
+        apiId: 21,
         name: 'Vélez Sarsfield',
         shortName: 'VEL',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/21.png',
@@ -928,7 +928,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'argentinos',
-        apiId: 439,
+        apiId: 3,
         name: 'Argentinos Jrs',
         shortName: 'ARG',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/3.png',
@@ -984,7 +984,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'atletico',
-        apiId: 449,
+        apiId: 9785,
         name: 'Atl. Tucumán',
         shortName: 'ATU',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/9785.png',
@@ -1038,7 +1038,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'banfield',
-        apiId: 438,
+        apiId: 235,
         name: 'Banfield',
         shortName: 'BAN',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/235.png',
@@ -1098,7 +1098,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'barracas',
-        apiId: 460,
+        apiId: 10060,
         name: 'Barracas Central',
         shortName: 'BAR',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/10060.png',
@@ -1151,7 +1151,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'belgrano',
-        apiId: 467,
+        apiId: 4,
         name: 'Belgrano',
         shortName: 'BEL',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/4.png',
@@ -1207,6 +1207,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'gimnasia-lp',
+        apiId: 9,
         name: 'Gimnasia (LP)',
         shortName: 'GEL',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/9.png',
@@ -1263,7 +1264,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'huracan',
-        apiId: 450,
+        apiId: 10,
         name: 'Huracán',
         shortName: 'HUR',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/10.png',
@@ -1311,7 +1312,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'ind-rivadavia',
-        apiId: 479,
+        apiId: 9744,
         name: 'Ind. Rivadavia',
         shortName: 'INR',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/9744.png',
@@ -1378,7 +1379,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'racing',
-        apiId: 436,
+        apiId: 15,
         name: 'Racing Club',
         shortName: 'RAC',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/15.png',
@@ -1439,7 +1440,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'river',
-        apiId: 435,
+        apiId: 16,
         name: 'River Plate',
         shortName: 'RIV',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/16.png',
@@ -1505,7 +1506,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'rosario',
-        apiId: 466,
+        apiId: 17,
         name: 'Rosario Central',
         shortName: 'CEN',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/17.png',
@@ -1566,7 +1567,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'sarmiento',
-        apiId: 475,
+        apiId: 10158,
         name: 'Sarmiento',
         shortName: 'SAR',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/10158.png',
@@ -1611,7 +1612,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'tigre',
-        apiId: 469,
+        apiId: 7767,
         name: 'Tigre',
         shortName: 'TIG',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/7767.png',
@@ -1673,6 +1674,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'godoy-cruz',
+        apiId: 6756,
         name: 'Godoy Cruz',
         shortName: 'GOD',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/6756.png',
@@ -1730,6 +1732,7 @@ export const TEAMS: Team[] = [
     },
     {
         id: 'madryn',
+        apiId: 18260,
         name: 'Deportivo Madryn',
         shortName: 'MAD',
         logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/18260.png',

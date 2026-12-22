@@ -23,7 +23,7 @@ export interface AverageStats {
 
 export interface Team {
     id: string;
-    apiId?: number; // API-Football ID
+    apiId: number; // id en ESPN: con él se cruzan los resultados reales
     name: string;
     shortName: string;
     logo: string;
