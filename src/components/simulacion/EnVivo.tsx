@@ -114,10 +114,11 @@ interface Props {
     matches: Match[];
     tournament: 'apertura' | 'clausura';
     currentRound: number;
+    qualifySpots?: number;
     onMatchesUpdate: (updatedMatches: Match[]) => void;
 }
 
-export const EnVivo: React.FC<Props> = ({ teams, matches, tournament, currentRound: initialRound, onMatchesUpdate }) => {
+export const EnVivo: React.FC<Props> = ({ teams, matches, tournament, currentRound: initialRound, qualifySpots = 8, onMatchesUpdate }) => {
     const [selectedRound, setSelectedRound] = useState(initialRound);
 
     const accentColor = tournament === 'clausura' ? '#C084FC' : '#4FC3F7';
@@ -128,7 +129,7 @@ export const EnVivo: React.FC<Props> = ({ teams, matches, tournament, currentRou
 
     // Worker-based Monte Carlo
     const { projections, isRunning: isRecalculating } = useMonteCarloWorker(
-        teams, matchesWithLive, tournament, 2000, liveMatches.length > 0
+        teams, matchesWithLive, tournament, 2000, liveMatches.length > 0, qualifySpots
     );
 
     // Previous projections for delta tracking
@@ -146,8 +147,13 @@ export const EnVivo: React.FC<Props> = ({ teams, matches, tournament, currentRou
     }, [currentMinute, liveMatches, projections, prevSnapshotMinute]);
 
     // Commit results when all matches are fulltime
+    // (una sola vez por tanda: matchesWithLive cambia en cada render)
+    const committedRef = useRef('');
     useEffect(() => {
-        if (liveMatches.length > 0 && liveMatches.every(lm => lm.status === 'fulltime')) {
+        const batch = liveMatches.map(lm => lm.matchId).join();
+        if (batch && !liveMatches.every(lm => lm.status === 'fulltime')) committedRef.current = '';
+        else if (batch && committedRef.current !== batch) {
+            committedRef.current = batch;
             onMatchesUpdate(matchesWithLive);
         }
     }, [liveMatches, matchesWithLive, onMatchesUpdate]);

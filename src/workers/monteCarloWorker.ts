@@ -22,8 +22,8 @@ interface TeamProjection {
 }
 
 self.onmessage = (e: MessageEvent) => {
-    const { teams, matches, tournament, numSims = 2000 } = e.data as {
-        teams: TeamData[]; matches: MatchData[]; tournament: string; numSims?: number;
+    const { teams, matches, tournament, numSims = 2000, qualifySpots = 8 } = e.data as {
+        teams: TeamData[]; matches: MatchData[]; tournament: string; numSims?: number; qualifySpots?: number;
     };
 
     const tourneyMatches = matches.filter(m => m.tournament === tournament);
@@ -96,7 +96,7 @@ self.onmessage = (e: MessageEvent) => {
                 posSum[entry.id] += pos + 1;
                 if (pos === 0) champCount[entry.id]++;
                 if (pos < 4) top4Count[entry.id]++;
-                if (pos < 8) qualifyCount[entry.id]++;
+                if (pos < qualifySpots) qualifyCount[entry.id]++;
                 if (pos >= zt.length - 3) bottom3Count[entry.id]++;
                 if (pos === zt.length - 1) lastCount[entry.id]++;
             });

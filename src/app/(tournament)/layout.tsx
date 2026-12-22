@@ -9,6 +9,7 @@ const NAV_ITEMS = [
     { id: 'equipos', path: '/equipos', label: 'Equipos', color: '#64748B' },
     { id: 'apertura', path: '/apertura', label: 'Apertura', color: '#4FC3F7' },
     { id: 'clausura', path: '/clausura', label: 'Clausura', color: '#C084FC' },
+    { id: 'copa', path: '/copa-argentina', label: 'Copa Argentina', color: '#34D399' },
     { id: 'annual', path: '/annual', label: 'Anual', color: '#FBBF24', icon: <Trophy size={13} /> },
     { id: 'promedios', path: '/promedios', label: 'Promedios', color: '#F87171', icon: <ArrowRightLeft size={13} /> },
 ];
@@ -21,7 +22,7 @@ export default function TournamentLayout({ children }: { children: React.ReactNo
     
     const configs = {
         'primera': {
-            title: 'Liga Profesional 2026',
+            title: 'Liga Profesional 2027',
             subtitle: 'Primera División de Argentina',
             theme: 'linear-gradient(90deg, #4FC3F7 0%, #007ACC 50%, #C084FC 100%)',
             iconColor: 'var(--accent)',
@@ -36,7 +37,7 @@ export default function TournamentLayout({ children }: { children: React.ReactNo
             iconColor: '#10b981',
             nextLeague: 'b-metro',
             nextLabel: 'B Metropolitana',
-            navFilter: (items: typeof NAV_ITEMS) => items.filter(i => i.id !== 'clausura' && i.id !== 'annual' && i.id !== 'promedios').map(i => i.id === 'apertura' ? { ...i, label: 'Torneo Anual' } : i)
+            navFilter: (items: typeof NAV_ITEMS) => items.filter(i => i.id !== 'clausura' && i.id !== 'copa' && i.id !== 'annual' && i.id !== 'promedios').map(i => i.id === 'apertura' ? { ...i, label: 'Torneo Anual' } : i)
         },
         'b-metro': {
             title: 'B Metropolitana 2026',
@@ -45,7 +46,7 @@ export default function TournamentLayout({ children }: { children: React.ReactNo
             iconColor: '#FBBF24',
             nextLeague: 'primera',
             nextLabel: 'Primera División',
-            navFilter: (items: typeof NAV_ITEMS) => items.filter(i => i.id !== 'clausura' && i.id !== 'annual' && i.id !== 'promedios').map(i => i.id === 'apertura' ? { ...i, label: 'Torneo Anual' } : i)
+            navFilter: (items: typeof NAV_ITEMS) => items.filter(i => i.id !== 'clausura' && i.id !== 'copa' && i.id !== 'annual' && i.id !== 'promedios').map(i => i.id === 'apertura' ? { ...i, label: 'Torneo Anual' } : i)
         }
     };
 
@@ -80,7 +81,11 @@ export default function TournamentLayout({ children }: { children: React.ReactNo
                     </div>
                     {/* League Switcher */}
                     <button 
-                        onClick={() => setLeague(c.nextLeague as any)}
+                        onClick={() => {
+                            setLeague(c.nextLeague as any);
+                            // Clausura, Copa, Anual y Promedios solo existen en Primera
+                            if (!['/apertura', '/equipos'].includes(pathname)) router.push('/apertura');
+                        }}
                         className="ml-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide transition-all border hover:scale-105"
                         style={{ 
                             background: 'var(--surface-2)', 
@@ -102,9 +107,10 @@ export default function TournamentLayout({ children }: { children: React.ReactNo
                         return (
                             <button key={id}
                                 onClick={() => router.push(path)}
+                                aria-current={active ? 'page' : undefined}
                                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide transition-all"
                                 style={active
-                                    ? { background: color, color: id === 'annual' ? '#1A1A1A' : 'white', boxShadow: `0 2px 10px ${color}40` }
+                                    ? { background: color, color: id === 'equipos' ? 'white' : '#0A1A2F', boxShadow: `0 2px 10px ${color}40` }
                                     : { color: 'var(--text-muted)' }
                                 }>
                                 {icon}{label}

@@ -7,6 +7,7 @@ import type { TeamProjection } from '@/hooks/useMonteCarloSimulation';
 interface Props {
     projections: TeamProjection[];
     accentColor: string;
+    showZone?: boolean;
 }
 
 const MiniBar: React.FC<{ value: number; max: number; color: string }> = ({ value, max, color }) => (
@@ -16,7 +17,7 @@ const MiniBar: React.FC<{ value: number; max: number; color: string }> = ({ valu
     </div>
 );
 
-export const ProbabilidadClasificacion: React.FC<Props> = memo(({ projections, accentColor }) => {
+export const ProbabilidadClasificacion: React.FC<Props> = memo(({ projections, accentColor, showZone = true }) => {
     const sorted = useMemo(() =>
         [...projections].sort((a, b) => b.qualifyPct - a.qualifyPct),
         [projections]
@@ -74,7 +75,7 @@ export const ProbabilidadClasificacion: React.FC<Props> = memo(({ projections, a
                         <tr style={{ borderBottom: '2px solid var(--border)' }}>
                             <th className="text-left px-2 py-2.5 font-black uppercase text-[10px] tracking-widest" style={{ color: 'var(--text-faint)' }}>#</th>
                             <th className="text-left px-2 py-2.5 font-black uppercase text-[10px] tracking-widest" style={{ color: 'var(--text-faint)' }}>Equipo</th>
-                            <th className="text-center px-2 py-2.5 font-black uppercase text-[10px] tracking-widest" style={{ color: 'var(--text-faint)' }}>Z</th>
+                            {showZone && <th className="text-center px-2 py-2.5 font-black uppercase text-[10px] tracking-widest" style={{ color: 'var(--text-faint)' }}>Z</th>}
                             <th className="text-center px-2 py-2.5 font-black uppercase text-[10px] tracking-widest" style={{ color: 'var(--text-faint)' }}>Pts</th>
                             <th className="text-center px-2 py-2.5 font-black uppercase text-[10px] tracking-widest hidden sm:table-cell" style={{ color: 'var(--text-faint)' }}>Avg Pts</th>
                             <th className="px-2 py-2.5 font-black uppercase text-[10px] tracking-widest w-28 hidden md:table-cell" style={{ color: 'var(--text-faint)' }}>Progreso</th>
@@ -98,7 +99,7 @@ export const ProbabilidadClasificacion: React.FC<Props> = memo(({ projections, a
                                         <span className="font-bold" style={{ color: 'var(--text)' }}>{t.shortName}</span>
                                     </div>
                                 </td>
-                                <td className="text-center px-2 py-2.5 font-mono text-[10px]" style={{ color: 'var(--text-faint)' }}>{t.zone}</td>
+                                {showZone && <td className="text-center px-2 py-2.5 font-mono text-[10px]" style={{ color: 'var(--text-faint)' }}>{t.zone}</td>}
                                 <td className="text-center px-2 py-2.5 font-bold" style={{ color: 'var(--text)' }}>{t.currentPts}</td>
                                 <td className="text-center px-2 py-2.5 hidden sm:table-cell" style={{ color: 'var(--text-muted)' }}>{t.avgPts}</td>
                                 <td className="px-2 py-2.5 hidden md:table-cell">

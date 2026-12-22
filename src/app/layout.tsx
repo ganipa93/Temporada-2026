@@ -3,8 +3,8 @@ import { QueryProvider } from '@/components/providers/QueryProvider';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Liga Profesional 2026 — Football Analytics',
-  description: 'Simulación y análisis predictivo del fútbol argentino. Probabilidades en tiempo real, Monte Carlo, y datos en vivo.',
+  title: 'Liga Profesional 2027: fixture y simulador',
+  description: 'Fixture completo, playoffs, promedios y Copa Argentina 2027. Simulación y análisis predictivo del fútbol argentino. Probabilidades en tiempo real, Monte Carlo, y datos en vivo.',
 };
 
 import { LeagueProvider } from '@/components/providers/LeagueProvider';

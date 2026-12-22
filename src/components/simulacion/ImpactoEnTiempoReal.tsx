@@ -89,7 +89,7 @@ export const ImpactoEnTiempoReal: React.FC<Props> = memo(({ currentProjections, 
                                 <div className="flex items-center gap-2">
                                     <img src={d.logo} alt="" className="w-4 h-4 object-contain" />
                                     <span className="font-bold" style={{ color: 'var(--text)' }}>{d.shortName}</span>
-                                    <span className="text-[8px] opacity-40">{d.zone}</span>
+                                    
                                 </div>
                             </td>
                             <td className="text-center px-2 py-2">

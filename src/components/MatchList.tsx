@@ -3,8 +3,18 @@
 import React, { useState, useMemo } from 'react';
 import type { Match, Team } from '@/lib/types';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { SEASON } from '@/lib/season';
+import { useLeague } from '@/components/providers/LeagueProvider';
 import clsx from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
+
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+/** '2027-01-24' → '24 ene' (sin pasar por Date, para no correr el día por zona horaria) */
+const formatDay = (iso?: string) => {
+    if (!iso) return null;
+    const [, m, d] = iso.slice(0, 10).split('-').map(Number);
+    return `${d} ${MONTHS[m - 1]}`;
+};
 
 interface MatchListProps {
     matches: Match[];
@@ -20,6 +30,7 @@ interface MatchListProps {
 export const MatchList: React.FC<MatchListProps> = ({
     matches, teams, onUpdate, onSimulate, theme = 'blue', initialRound = 1, onRoundChange
 }) => {
+    const { league } = useLeague();
     const [viewRound, setViewRound] = useState(initialRound);
 
     React.useEffect(() => {
@@ -52,6 +63,7 @@ export const MatchList: React.FC<MatchListProps> = ({
                 className="px-4 py-3 flex items-center justify-between">
                 <button
                     onClick={prevRound}
+                    aria-label="Fecha anterior"
                     disabled={viewRound === 1}
                     className="p-1.5 rounded-lg hover:bg-white/10 transition-colors disabled:opacity-20"
                     style={{ color: 'white' }}
@@ -60,14 +72,18 @@ export const MatchList: React.FC<MatchListProps> = ({
                 </button>
 
                 <div className="text-center">
-                    <p className="text-[10px] uppercase tracking-widest font-semibold opacity-50 text-white">
-                        {matches[0]?.tournament === 'clausura' ? 'Clausura 2026' : 'Apertura 2026'}
+                    <p className="text-[10px] uppercase tracking-widest font-semibold text-white/80">
+                        {matches[0]?.tournament === 'clausura' ? 'Clausura' : 'Apertura'} {league === 'primera' ? SEASON : 2026}
                     </p>
                     <h2 className="text-lg font-black text-white tracking-wide">Fecha {viewRound}</h2>
+                    {league === 'primera' && currentMatches[0]?.date && (
+                        <p className="text-xs text-white/80">Fin de semana del {formatDay(currentMatches[0].date)}</p>
+                    )}
                 </div>
 
                 <button
                     onClick={nextRound}
+                    aria-label="Fecha siguiente"
                     disabled={viewRound === maxRound}
                     className="p-1.5 rounded-lg hover:bg-white/10 transition-colors disabled:opacity-20"
                     style={{ color: 'white' }}
@@ -113,7 +129,10 @@ export const MatchList: React.FC<MatchListProps> = ({
                                                 Final
                                             </span>
                                         ) : (
-                                            <span className="text-xs font-mono font-bold" style={{ color: 'var(--text-faint)' }}>11:00</span>
+                                            <span className="text-xs font-bold" style={{ color: 'var(--text-muted)' }}>{formatDay(match.date) ?? '-'}</span>
+                                        )}
+                                        {match.isClasico && (
+                                            <span className="block mt-1 text-[10px] font-bold" style={{ color: 'var(--gold)' }}>Clásico</span>
                                         )}
                                     </div>
 
@@ -121,8 +140,8 @@ export const MatchList: React.FC<MatchListProps> = ({
                                     <div className="flex items-center justify-end gap-2 text-right min-w-0">
                                         <span className="font-semibold text-xs md:text-sm leading-tight truncate"
                                             style={homeWon ? winnerStyle : normalStyle}>
-                                            <span className="md:hidden">{home.shortName}</span>
-                                            <span className="hidden md:inline">{home.name}</span>
+                                            <span className="md:hidden xl:inline" title={home.name}>{home.shortName}</span>
+                                            <span className="hidden md:inline xl:hidden">{home.name}</span>
                                         </span>
                                         <img src={home.logo} alt={home.shortName} className="w-7 h-7 md:w-8 md:h-8 object-contain flex-shrink-0" />
                                     </div>
@@ -140,6 +159,7 @@ export const MatchList: React.FC<MatchListProps> = ({
                                                 borderColor: match.isPlayed ? 'var(--border-strong)' : 'var(--border)',
                                                 color: match.isPlayed ? 'var(--accent)' : 'var(--text-faint)',
                                             }}
+                                            aria-label={`Goles de ${home.name}`}
                                             value={match.homeScore ?? ''}
                                             onChange={(e) => onUpdate?.(match.id, parseInt(e.target.value) || 0, match.awayScore || 0)}
                                             placeholder="-"
@@ -156,6 +176,7 @@ export const MatchList: React.FC<MatchListProps> = ({
                                                 borderColor: match.isPlayed ? 'var(--border-strong)' : 'var(--border)',
                                                 color: match.isPlayed ? 'var(--accent)' : 'var(--text-faint)',
                                             }}
+                                            aria-label={`Goles de ${away.name}`}
                                             value={match.awayScore ?? ''}
                                             onChange={(e) => onUpdate?.(match.id, match.homeScore || 0, parseInt(e.target.value) || 0)}
                                             placeholder="-"
@@ -165,7 +186,8 @@ export const MatchList: React.FC<MatchListProps> = ({
                                             <button
                                                 onClick={() => onSimulate(match.id)}
                                                 title="Simular"
-                                                className="absolute right-2 opacity-0 group-hover:opacity-100 transition-opacity text-xs font-bold px-2 py-1 rounded-md"
+                                                aria-label={`Simular ${home.name} contra ${away.name}`}
+                                                className="absolute right-2 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity text-xs font-bold px-2 py-1 rounded-md"
                                                 style={{ background: 'var(--accent-dim)', color: 'var(--accent)' }}
                                             >
                                                 ▶
@@ -178,8 +200,8 @@ export const MatchList: React.FC<MatchListProps> = ({
                                         <img src={away.logo} alt={away.shortName} className="w-7 h-7 md:w-8 md:h-8 object-contain flex-shrink-0" />
                                         <span className="font-semibold text-xs md:text-sm leading-tight truncate"
                                             style={awayWon ? winnerStyle : normalStyle}>
-                                            <span className="md:hidden">{away.shortName}</span>
-                                            <span className="hidden md:inline">{away.name}</span>
+                                            <span className="md:hidden xl:inline" title={away.name}>{away.shortName}</span>
+                                            <span className="hidden md:inline xl:hidden">{away.name}</span>
                                         </span>
                                     </div>
                                 </div>

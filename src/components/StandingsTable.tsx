@@ -4,6 +4,7 @@ import React from 'react';
 import type { Team } from '@/lib/types';
 import clsx from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
+import { PLAYOFF_SPOTS } from '@/lib/season';
 import { useLeague } from '@/components/providers/LeagueProvider';
 
 interface StandingsTableProps {
@@ -36,7 +37,7 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ zoneName, teams,
             return { bg: 'transparent', color: 'var(--text-faint)', glow: false };
         }
         // Primera Division
-        const isPlayoffs = index < 8;
+        const isPlayoffs = index < PLAYOFF_SPOTS;
         return isPlayoffs
             ? { bg: accentHex, color: '#0A1A2F', glow: true }
             : { bg: 'transparent', color: 'var(--text-faint)', glow: false };
@@ -76,6 +77,13 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ zoneName, teams,
                     {league === 'primera' ? 'Liga Profesional' : league === 'nacional-b' ? 'Primera Nacional' : 'Primera B Metropolitana'}
                 </span>
             </div>
+
+            {league === 'primera' && (
+                <p className="px-4 py-2 text-xs flex items-center gap-2" style={{ color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}>
+                    <span aria-hidden className="w-2.5 h-2.5 rounded-full" style={{ background: accentHex }} />
+                    Puestos 1 a {PLAYOFF_SPOTS}: clasifican a playoffs
+                </p>
+            )}
 
             {/* Table */}
             <div className="overflow-x-auto">

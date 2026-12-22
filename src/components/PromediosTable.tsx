@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import type { Team } from '@/lib/types';
+import { getAverages, getRelegated } from '@/lib/season';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface PromediosTableProps {
@@ -9,22 +10,9 @@ interface PromediosTableProps {
 }
 
 export const PromediosTable: React.FC<PromediosTableProps> = ({ teams }) => {
-    const tableData = useMemo(() => {
-        return teams.map(team => {
-            const pts2024 = team.averages?.pts2024 || 0;
-            const pts2025 = team.averages?.pts2025 || 0;
-            const pts2026 = team.stats.pts;
-            const pj2024 = team.averages?.pj2024 || 0;
-            const pj2025 = team.averages?.pj2025 || 0;
-            const pj2026 = team.stats.played;
-            const totalPts = pts2024 + pts2025 + pts2026;
-            const totalPJ = pj2024 + pj2025 + pj2026;
-            const average = totalPJ > 0 ? totalPts / totalPJ : 0;
-            return { ...team, pts2024, pts2025, pts2026, totalPts, totalPJ, average };
-        }).sort((a, b) => b.average - a.average);
-    }, [teams]);
+    const tableData = useMemo(() => getAverages(teams).map(({ team, ...row }) => ({ ...team, ...row })), [teams]);
 
-    const descending = tableData.length > 0 ? tableData[tableData.length - 1].id : null;
+    const descending = useMemo(() => getRelegated(teams).byAverage, [teams]);
 
     return (
         <div className="w-full max-w-4xl mx-auto">
@@ -34,7 +22,7 @@ export const PromediosTable: React.FC<PromediosTableProps> = ({ teams }) => {
                     style={{ background: 'linear-gradient(135deg, #0D2240 0%, #1C3A5C 100%)', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
                     <div>
                         <h2 className="font-black text-white uppercase tracking-widest text-xs">Tabla de Promedios</h2>
-                        <p className="text-[10px] mt-0.5" style={{ color: 'rgba(255,255,255,0.45)' }}>Descenso por Rendimiento — Temporadas 2024/25/26</p>
+                        <p className="text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.8)' }}>Descenso por Rendimiento — Temporadas 2025/26/27</p>
                     </div>
                     <span className="text-[10px] px-2 py-1 rounded-full font-bold uppercase tracking-wider"
                         style={{ background: 'rgba(239,68,68,0.2)', color: '#F87171', border: '1px solid rgba(239,68,68,0.3)' }}>
@@ -46,7 +34,7 @@ export const PromediosTable: React.FC<PromediosTableProps> = ({ teams }) => {
                     <table className="w-full text-sm text-center compact-table">
                         <thead style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--border)' }}>
                             <tr>
-                                {['#', 'Equipo', 'Prom.', 'Pts', 'PJ', '2024', '2025', '2026'].map(h => (
+                                {['#', 'Equipo', 'Prom.', 'Pts', 'PJ', '2025', '2026', '2027'].map(h => (
                                     <th key={h} style={{ color: 'var(--text-faint)', letterSpacing: '0.05em' }}
                                         className={`px-3 py-2.5 text-xs font-bold uppercase ${h === 'Equipo' ? 'text-left' : ''}`}>
                                         {h}
@@ -88,13 +76,13 @@ export const PromediosTable: React.FC<PromediosTableProps> = ({ teams }) => {
                                                 </div>
                                             </td>
                                             <td className="px-3 py-2.5 font-black text-base font-mono" style={{ color: 'var(--accent)' }}>
-                                                {team.average.toFixed(3)}
+                                                {team.average === null ? '-' : team.average.toFixed(3)}
                                             </td>
                                             <td className="px-3 py-2.5 font-bold" style={{ color: 'var(--text)' }}>{team.totalPts}</td>
                                             <td className="px-3 py-2.5" style={{ color: 'var(--text-muted)' }}>{team.totalPJ}</td>
-                                            <td className="px-3 py-2.5 text-xs" style={{ color: 'var(--text-faint)' }}>{team.pts2024}</td>
-                                            <td className="px-3 py-2.5 text-xs" style={{ color: 'var(--text-faint)' }}>{team.pts2025}</td>
-                                            <td className="px-3 py-2.5 font-bold" style={{ color: 'var(--text-muted)' }}>{team.pts2026}</td>
+                                            <td className="px-3 py-2.5 text-xs" style={{ color: 'var(--text-faint)' }}>{team.pts2025 ?? '-'}</td>
+                                            <td className="px-3 py-2.5 text-xs" style={{ color: 'var(--text-faint)' }}>{team.pts2026 ?? '-'}</td>
+                                            <td className="px-3 py-2.5 font-bold" style={{ color: 'var(--text-muted)' }}>{team.pts2027}</td>
                                         </motion.tr>
                                     );
                                 })}
@@ -104,8 +92,9 @@ export const PromediosTable: React.FC<PromediosTableProps> = ({ teams }) => {
                 </div>
             </div>
 
-            <p className="mt-2 text-[10px] text-right" style={{ color: 'var(--text-faint)' }}>
-                * Promedios calculados en base a datos históricos proporcionados.
+            <p className="mt-2 text-xs" style={{ color: 'var(--text-muted)' }}>
+                Se suman los puntos de 2025, 2026 y 2027 y se dividen por los partidos jugados. Godoy Cruz y Deportivo Madryn
+                arrancan de cero: solo les cuenta 2027.
             </p>
         </div>
     );

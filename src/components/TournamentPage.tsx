@@ -5,11 +5,13 @@ import { useTournament } from '@/hooks/useTournament';
 import { StandingsTable } from '@/components/StandingsTable';
 import { MatchList } from '@/components/MatchList';
 import { PlayoffBracket } from '@/components/PlayoffBracket';
+import { PrimeraBracket } from '@/components/PrimeraBracket';
 import { TopScorers } from '@/components/TopScorers';
 import { ProbabilityPanel } from '@/components/ProbabilityPanel';
 import { EnVivo } from '@/components/simulacion/EnVivo';
 import { LayoutGrid, Trophy, PlayCircle, FastForward, RotateCcw, Medal, BarChart3, Radio } from 'lucide-react';
 
+import { isSingleTable, playoffSpots } from '@/lib/season';
 import { useLeague } from '@/components/providers/LeagueProvider';
 
 interface Props {
@@ -45,6 +47,9 @@ export function TournamentPage({ tournament }: Props) {
     const qualifiedTeams = useMemo(() => {
         if (league === 'b-metro') {
             return { A: standings.A.slice(1, 9), B: [] };
+        }
+        if (league === 'primera') {
+            return { A: standings.A.slice(0, playoffSpots(league)), B: [] };
         }
         return { A: standings.A.slice(0, 8), B: standings.B.slice(0, 8) };
     }, [standings, league]);
@@ -136,8 +141,8 @@ export function TournamentPage({ tournament }: Props) {
                             <button key={v} onClick={() => setScheduleView(v)}
                                 className="px-2.5 py-1 rounded-md text-[10px] font-bold transition-all"
                                 style={scheduleView === v
-                                    ? { background: accentColor, color: 'white' }
-                                    : { color: 'var(--text-faint)' }
+                                    ? { background: accentColor, color: '#0A1A2F' }
+                                    : { color: 'var(--text-muted)' }
                                 }>
                                 {v === 'all' ? 'Todos' : 'Pendientes'}
                             </button>
@@ -151,7 +156,7 @@ export function TournamentPage({ tournament }: Props) {
                 {activeTab === 'regular' && (
                     <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
                         <div className="xl:col-span-2 space-y-4">
-                            {league === 'b-metro' ? (
+                            {isSingleTable(league) ? (
                                 <StandingsTable
                                     zoneName="Tabla de Posiciones"
                                     teams={standings.A}
@@ -185,7 +190,11 @@ export function TournamentPage({ tournament }: Props) {
                     </div>
                 )}
 
-                {activeTab === 'playoffs' && (
+                {activeTab === 'playoffs' && league === 'primera' && (
+                    <PrimeraBracket teams={qualifiedTeams.A} tournament={tournament} isFinal={canStartPlayoffs} />
+                )}
+
+                {activeTab === 'playoffs' && league !== 'primera' && (
                     <PlayoffBracket
                         qualifiedTeams={qualifiedTeams}
                         theme={tournament === 'clausura' ? 'purple' : 'blue'}
@@ -201,6 +210,8 @@ export function TournamentPage({ tournament }: Props) {
                         teams={teams}
                         matches={matches}
                         tournament={tournament}
+                        qualifySpots={playoffSpots(league)}
+                        singleTable={isSingleTable(league)}
                     />
                 )}
 
@@ -210,6 +221,7 @@ export function TournamentPage({ tournament }: Props) {
                         matches={matches}
                         tournament={tournament}
                         currentRound={currentRound}
+                        qualifySpots={playoffSpots(league)}
                         onMatchesUpdate={bulkUpdateMatches}
                     />
                 )}

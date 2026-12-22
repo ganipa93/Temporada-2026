@@ -80,9 +80,9 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
                             <div className="space-y-4">
                                 {[
                                     { icon: <User size={16} style={{ color: '#4FC3F7' }} />, label: 'Director Técnico', value: selectedTeam.coach || 'No disponible' },
-                                    { icon: <Layout size={16} style={{ color: '#C084FC' }} />, label: 'Esquema Táctico', value: selectedTeam.formation || '4-4-2' },
+                                    { icon: <Layout size={16} style={{ color: '#C084FC' }} />, label: 'Esquema Táctico', value: selectedTeam.formation || 'No disponible' },
                                     { icon: <Building2 size={16} style={{ color: '#4ADE80' }} />, label: 'Estadio', value: selectedTeam.stadium || 'No disponible', sub: selectedTeam.stadiumCapacity ? `Cap. ${selectedTeam.stadiumCapacity.toLocaleString()}` : undefined },
-                                    { icon: <Users size={16} style={{ color: '#FBBF24' }} />, label: 'Socios Oficiales', value: selectedTeam.membersCount?.toLocaleString() || 'N/A' },
+                                    { icon: <Users size={16} style={{ color: '#FBBF24' }} />, label: 'Socios Oficiales', value: selectedTeam.membersCount ? selectedTeam.membersCount.toLocaleString() : 'No disponible' },
                                 ].map(({ icon, label, value, sub }) => (
                                     <div key={label} className="flex items-start gap-3">
                                         <div className="mt-0.5 flex-shrink-0">{icon}</div>

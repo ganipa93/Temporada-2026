@@ -3,6 +3,8 @@
 import React, { useState, useMemo, lazy, Suspense } from 'react';
 import type { Team, Match } from '@/lib/types';
 import { useMonteCarloSimulation } from '@/hooks/useMonteCarloSimulation';
+import { useLeague } from '@/components/providers/LeagueProvider';
+import { seasonOf } from '@/lib/season';
 import { TrendingUp, Shield, AlertTriangle, BarChart3 } from 'lucide-react';
 
 /* ── Lazy-loaded heavy chart sub-components ── */
@@ -64,10 +66,13 @@ interface Props {
     teams: Team[];
     matches: Match[];
     tournament: 'apertura' | 'clausura';
+    qualifySpots?: number;
+    singleTable?: boolean;
 }
 
-export const ProbabilityPanel: React.FC<Props> = ({ teams, matches, tournament }) => {
-    const projections = useMonteCarloSimulation(teams, matches, tournament);
+export const ProbabilityPanel: React.FC<Props> = ({ teams, matches, tournament, qualifySpots = 8, singleTable = false }) => {
+    const { league } = useLeague();
+    const projections = useMonteCarloSimulation(teams, matches, tournament, qualifySpots);
     const [selectedZone, setSelectedZone] = useState<'all' | 'A' | 'B'>('all');
 
     const accentColor = tournament === 'clausura' ? '#C084FC' : '#4FC3F7';
@@ -98,7 +103,7 @@ export const ProbabilityPanel: React.FC<Props> = ({ teams, matches, tournament }
                         <div className="flex items-center gap-2 mb-1">
                             <BarChart3 size={18} style={{ color: accentColor }} />
                             <h2 className="text-sm font-black uppercase tracking-widest" style={{ color: accentColor }}>
-                                Proyecciones — {tournament} 2026
+                                Proyecciones — {tournament} {seasonOf(league)}
                             </h2>
                         </div>
                         <p className="text-[11px]" style={{ color: 'var(--text-faint)' }}>
@@ -116,7 +121,7 @@ export const ProbabilityPanel: React.FC<Props> = ({ teams, matches, tournament }
                         </div>
 
                         {/* Zone filter */}
-                        <div className="flex p-0.5 rounded-lg gap-0.5" style={{ background: 'var(--surface-2)' }}>
+                        {!singleTable && <div className="flex p-0.5 rounded-lg gap-0.5" style={{ background: 'var(--surface-2)' }}>
                             {(['all', 'A', 'B'] as const).map(z => (
                                 <button key={z} onClick={() => setSelectedZone(z)}
                                     className="px-3 py-1 rounded-md text-[10px] font-bold uppercase transition-all"
@@ -127,7 +132,7 @@ export const ProbabilityPanel: React.FC<Props> = ({ teams, matches, tournament }
                                     {z === 'all' ? 'Todas' : `Zona ${z}`}
                                 </button>
                             ))}
-                        </div>
+                        </div>}
                     </div>
                 </div>
             </div>
@@ -136,8 +141,8 @@ export const ProbabilityPanel: React.FC<Props> = ({ teams, matches, tournament }
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 {/* Champion */}
                 <Section
-                    title="Probabilidad de Campeón"
-                    subtitle="Chance de terminar 1º en la zona"
+                    title="Probabilidad de terminar 1º"
+                    subtitle={singleTable ? 'Chance de terminar 1º en la fase regular' : 'Chance de terminar 1º en la zona'}
                     icon={<TrendingUp size={16} />}
                     accent={accentColor}
                 >
@@ -158,11 +163,11 @@ export const ProbabilityPanel: React.FC<Props> = ({ teams, matches, tournament }
             {/* Qualification — full width */}
             <Section
                 title="Chances de Clasificación"
-                subtitle="Top 8 → Playoffs · Top 4 → Mejor cabeza de serie"
+                subtitle={`Top ${qualifySpots} → Playoffs · Top 4 → Mejor cabeza de serie`}
                 icon={<Shield size={16} />}
                 accent="#4ADE80"
             >
-                <ProbabilidadClasificacion projections={filtered} accentColor={accentColor} />
+                <ProbabilidadClasificacion showZone={!singleTable} projections={filtered} accentColor={accentColor} />
             </Section>
 
             {/* Heatmap — full width */}
@@ -172,7 +177,7 @@ export const ProbabilityPanel: React.FC<Props> = ({ teams, matches, tournament }
                 icon={<BarChart3 size={16} />}
                 accent={accentColor}
             >
-                <DistribucionPosiciones projections={filtered} accentColor={accentColor} />
+                <DistribucionPosiciones showZone={!singleTable} qualifySpots={qualifySpots} projections={filtered} accentColor={accentColor} />
             </Section>
         </div>
     );

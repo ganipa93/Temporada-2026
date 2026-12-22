@@ -7,6 +7,8 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 interface Props {
     projections: TeamProjection[];
     accentColor: string;
+    showZone?: boolean;
+    qualifySpots?: number;
 }
 
 /* Heatmap cell color engine */
@@ -20,7 +22,7 @@ const heatCell = (pct: number, accent: string): { bg: string; text: string } => 
     return { bg: 'transparent', text: 'var(--text-faint)' };
 };
 
-export const DistribucionPosiciones: React.FC<Props> = memo(({ projections, accentColor }) => {
+export const DistribucionPosiciones: React.FC<Props> = memo(({ projections, accentColor, showZone = true, qualifySpots = 8 }) => {
     const [expanded, setExpanded] = useState(false);
 
     const sorted = useMemo(() =>
@@ -61,7 +63,7 @@ export const DistribucionPosiciones: React.FC<Props> = memo(({ projections, acce
                             {Array.from({ length: posCount }).map((_, i) => (
                                 <th key={i} className="text-center px-0.5 py-2 font-black"
                                     style={{
-                                        color: i === 0 ? 'var(--gold)' : i < 4 ? 'var(--win)' : i < 8 ? accentColor : 'var(--text-faint)',
+                                        color: i === 0 ? 'var(--gold)' : i < 4 ? 'var(--win)' : i < qualifySpots ? accentColor : 'var(--text-faint)',
                                     }}>
                                     {i + 1}º
                                 </th>
@@ -79,7 +81,7 @@ export const DistribucionPosiciones: React.FC<Props> = memo(({ projections, acce
                                     <div className="flex items-center gap-1.5 min-w-[90px]">
                                         <img src={t.logo} alt="" className="w-4 h-4 object-contain flex-shrink-0" />
                                         <span className="font-bold truncate" style={{ color: 'var(--text)' }}>{t.shortName}</span>
-                                        <span className="text-[8px] opacity-40 ml-0.5">{t.zone}</span>
+                                        {showZone && <span className="text-[8px] opacity-40 ml-0.5">{t.zone}</span>}
                                     </div>
                                 </td>
                                 {t.positionDist.map((pct, i) => {

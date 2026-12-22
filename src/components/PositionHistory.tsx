@@ -17,7 +17,8 @@ export const PositionHistory: React.FC<PositionHistoryProps> = ({ teams, theme =
 
     const history = team.positionHistory;
     const maxRounds = history.length;
-    const maxTeams = 14; // Rank is 1-14 per zone
+    const maxTeams = Math.max(teams.filter(t => t.zone === 'A').length, teams.filter(t => t.zone === 'B').length, 2);
+    const ticks = [1, Math.round(maxTeams / 3), Math.round(maxTeams * 2 / 3), maxTeams];
 
     const accentBgMap = {
         blue: "bg-blue-600",
@@ -30,7 +31,7 @@ export const PositionHistory: React.FC<PositionHistoryProps> = ({ teams, theme =
     return (
         <div className="p-4 bg-black/20 rounded-xl border border-white/5">
             <div className="flex flex-wrap gap-2 mb-6 max-h-40 overflow-y-auto p-2 bg-black/40 rounded-lg">
-                {teams.sort((a, b) => a.name.localeCompare(b.name)).map(t => (
+                {[...teams].sort((a, b) => a.name.localeCompare(b.name)).map(t => (
                     <button
                         key={t.id}
                         onClick={() => setSelectedTeam(t.id)}
@@ -59,10 +60,7 @@ export const PositionHistory: React.FC<PositionHistoryProps> = ({ teams, theme =
                 <div className="flex-1 relative mt-2">
                     {/* Y-Axis Labels */}
                     <div className="absolute left-0 top-0 bottom-0 w-6 flex flex-col justify-between text-[10px] text-zinc-500 font-mono">
-                        <span>1</span>
-                        <span>4</span>
-                        <span>8</span>
-                        <span>14</span>
+                        {ticks.map(t => <span key={t}>{t}</span>)}
                     </div>
 
                     {/* Chart Area */}
@@ -74,7 +72,7 @@ export const PositionHistory: React.FC<PositionHistoryProps> = ({ teams, theme =
                         ) : (
                             <svg className="absolute inset-0 w-full h-full overflow-visible" preserveAspectRatio="none" viewBox={`0 0 ${maxRounds - 1 || 1} ${maxTeams - 1}`}>
                                 {/* Grid lines */}
-                                {[0, 3, 7, 13].map(pos => (
+                                {ticks.map(t => t - 1).map(pos => (
                                     <line
                                         key={pos}
                                         x1="0" y1={pos} x2={maxRounds - 1} y2={pos}

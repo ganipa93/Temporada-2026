@@ -13,10 +13,12 @@ export interface Player {
 }
 
 export interface AverageStats {
-    pts2024: number | null; // null if not in first division
-    pts2025: number | null;
-    pj2024: number; // 0 if not played
-    pj2025: number;
+    pts2024?: number | null;
+    pj2024?: number;
+    pts2025: number | null; // null if not in first division
+    pj2025: number; // 0 if not played
+    pts2026?: number | null;
+    pj2026?: number;
 }
 
 export interface Team {
@@ -51,12 +53,7 @@ export interface Team {
     homeStats: Team['stats'];
     awayStats: Team['stats'];
     positionHistory: number[];
-    averages: {
-        pts2024: number | null;
-        pj2024: number;
-        pts2025: number | null;
-        pj2025: number;
-    };
+    averages: AverageStats;
 }
 
 export interface Match {
@@ -68,6 +65,8 @@ export interface Match {
     awayScore: number | null;
     isPlayed: boolean;
     tournament: 'apertura' | 'clausura';
+    date?: string; // ISO
+    isClasico?: boolean; // clásico o emparejamiento: se repite en el Clausura con la localía invertida
     type?: 'regular' | 'interzonal' | 'interzonal_special'; // Optional to maintain compat
 }
 

@@ -13,7 +13,7 @@ export interface TeamProjection {
     // Probabilities (0–100)
     championPct: number;     // #1 in their zone
     top4Pct: number;         // top 4 → better seed in playoffs
-    qualifyPct: number;      // top 8 → qualifies for playoffs
+    qualifyPct: number;      // top 8 (16 en Primera 2027) → qualifies for playoffs
     bottom3Pct: number;      // relegation zone
     lastPct: number;         // last place in zone
     // Average projection
@@ -32,7 +32,8 @@ const NUM_SIMS = 1000;
 export function useMonteCarloSimulation(
     teams: Team[],
     matches: Match[],
-    tournament: 'apertura' | 'clausura'
+    tournament: 'apertura' | 'clausura',
+    qualifySpots = 8
 ): TeamProjection[] {
     return useMemo(() => {
         // Defensive check: Ensure teams are unique by ID before starting
@@ -132,7 +133,7 @@ export function useMonteCarloSimulation(
                     posSum[entry.id] += pos + 1;
                     if (pos === 0) champCount[entry.id]++;
                     if (pos < 4) top4Count[entry.id]++;
-                    if (pos < 8) qualifyCount[entry.id]++;
+                    if (pos < qualifySpots) qualifyCount[entry.id]++;
                     if (pos >= zt.length - 3) bottom3Count[entry.id]++;
                     if (pos === zt.length - 1) lastCount[entry.id]++;
                 });
@@ -160,6 +161,6 @@ export function useMonteCarloSimulation(
 
         // Sort by champion probability (desc), then avg position (asc)
         return projections.sort((a, b) => b.championPct - a.championPct || a.avgPos - b.avgPos);
-    }, [teams, matches, tournament]);
+    }, [teams, matches, tournament, qualifySpots]);
 }
 

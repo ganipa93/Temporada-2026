@@ -7,12 +7,19 @@ import NACIONAL_B_FIXTURE from '@/lib/data/nacional-b/official_fixture.json';
 import { TEAMS as B_METRO_TEAMS } from '@/lib/data/b-metro/teams';
 import B_METRO_FIXTURE from '@/lib/data/b-metro/official_fixture.json';
 
+import { byTable, isSingleTable, STORAGE } from '@/lib/season';
 import { useLeague } from '@/components/providers/LeagueProvider';
 
 const LEAGUES_DATA = {
     primera: { teams: PRIMERA_TEAMS, fixture: PRIMERA_FIXTURE as Match[] },
     'nacional-b': { teams: NACIONAL_B_TEAMS, fixture: NACIONAL_B_FIXTURE as Match[] },
     'b-metro': { teams: B_METRO_TEAMS, fixture: B_METRO_FIXTURE as Match[] }
+};
+
+// Primera cambió de temporada: clave nueva para no levantar datos guardados de 2026
+const storageKeys = (leagueId: string) => {
+    const suffix = leagueId === 'primera' ? 'primera_2027_v1' : `${leagueId}_v9`;
+    return { teams: `tournament_teams_${suffix}`, matches: `tournament_matches_${suffix}` };
 };
 
 export const useTournament = () => {
@@ -31,8 +38,7 @@ export const useTournament = () => {
             setMatches([]); // Reset before loading new league
         }
 
-        const lsTeamsKey = `tournament_teams_${leagueId}_v9`;
-        const lsMatchesKey = `tournament_matches_${leagueId}_v9`;
+        const { teams: lsTeamsKey, matches: lsMatchesKey } = storageKeys(leagueId);
         
         const storedTeamsRaw = localStorage.getItem(lsTeamsKey);
         const storedMatchesRaw = localStorage.getItem(lsMatchesKey);
@@ -41,15 +47,9 @@ export const useTournament = () => {
         const CURRENT_FIXTURE = LEAGUES_DATA[leagueId].fixture;
 
         if (storedTeamsRaw && storedMatchesRaw) {
-            // 1. Migrate stale IDs (Mendoza was 'gimnasia-lp' in Zone A)
-            const migratedTeams = (JSON.parse(storedTeamsRaw) as Team[]).map(t => {
-                if (t.id === 'gimnasia-lp' && (t.zone === 'A' || t.name.includes('(M)') || t.shortName === 'GYM')) {
-                    return { ...t, id: 'gimnasia-m' };
-                }
-                return t;
-            });
+            const migratedTeams = JSON.parse(storedTeamsRaw) as Team[];
 
-            // 2. Consistent matches with migrated IDs (Source of truth for IDs is CURRENT_FIXTURE)
+            // Consistent matches with migrated IDs (Source of truth for IDs is CURRENT_FIXTURE)
             const migratedMatches = (JSON.parse(storedMatchesRaw) as Match[]).map(m => {
                 const officialMatch = CURRENT_FIXTURE.find(om => om.id === m.id);
                 if (officialMatch) {
@@ -62,7 +62,7 @@ export const useTournament = () => {
                 return m;
             });
 
-            // 3. Merge with CURRENT_TEAMS to get new fields like apiId without losing current stats
+            // Merge with CURRENT_TEAMS to get new fields like apiId without losing current stats
             const finalTeams = migratedTeams.map(st => {
                 const sourceTeam = CURRENT_TEAMS.find(t => t.id === st.id);
                 if (!sourceTeam) return st;
@@ -91,8 +91,9 @@ export const useTournament = () => {
     // Persistence
     useEffect(() => {
         if (matches.length > 0) {
-            localStorage.setItem(`tournament_teams_${leagueId}_v9`, JSON.stringify(teams));
-            localStorage.setItem(`tournament_matches_${leagueId}_v9`, JSON.stringify(matches));
+            const keys = storageKeys(leagueId);
+            localStorage.setItem(keys.teams, JSON.stringify(teams));
+            localStorage.setItem(keys.matches, JSON.stringify(matches));
         }
     }, [teams, matches, leagueId]);
 
@@ -248,8 +249,13 @@ export const useTournament = () => {
     };
 
     const resetTournament = () => {
-        localStorage.removeItem(`tournament_teams_${leagueId}_v9`);
-        localStorage.removeItem(`tournament_matches_${leagueId}_v9`);
+        const keys = storageKeys(leagueId);
+        localStorage.removeItem(keys.teams);
+        localStorage.removeItem(keys.matches);
+        if (leagueId === 'primera') {
+            localStorage.removeItem(STORAGE.apertura);
+            localStorage.removeItem(STORAGE.clausura);
+        }
         window.location.reload();
     };
 
@@ -383,8 +389,8 @@ export const useTournament = () => {
             positionHistory: positionHistoryMap[t.id] || []
         }));
 
-        const zoneA = computedTeams.filter(t => t.zone === 'A').sort((a, b) => b.stats.pts - a.stats.pts || b.stats.goalDiff - a.stats.goalDiff);
-        const zoneB = computedTeams.filter(t => t.zone === 'B').sort((a, b) => b.stats.pts - a.stats.pts || b.stats.goalDiff - a.stats.goalDiff);
+        const zoneA = computedTeams.filter(t => isSingleTable(leagueId) || t.zone === 'A').sort(byTable);
+        const zoneB = computedTeams.filter(t => !isSingleTable(leagueId) && t.zone === 'B').sort(byTable);
 
         return { A: zoneA, B: zoneB, all: computedTeams };
     };

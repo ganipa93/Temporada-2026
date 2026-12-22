@@ -22,7 +22,7 @@ const CustomTooltip = ({ active, payload }: any) => {
             </div>
             <div style={{ color: 'var(--accent)' }}>
                 <span className="font-black">{d.championPct}%</span>
-                <span className="ml-1 opacity-60">chance de campeón</span>
+                <span className="ml-1 opacity-60">chance de terminar 1º</span>
             </div>
             <div className="mt-0.5" style={{ color: 'var(--text-faint)' }}>
                 Pts actuales: {d.currentPts} · Avg proj: {d.avgPts}

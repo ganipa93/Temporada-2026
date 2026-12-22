@@ -18,6 +18,7 @@ export function useMonteCarloWorker(
     tournament: 'apertura' | 'clausura',
     numSims: number = 2000,
     enabled: boolean = true,
+    qualifySpots: number = 8,
 ) {
     const [state, setState] = useState<WorkerState>({
         projections: [],
@@ -73,10 +74,10 @@ export function useMonteCarloWorker(
             }));
 
             workerRef.current?.postMessage({
-                teams: teamData, matches: matchData, tournament, numSims,
+                teams: teamData, matches: matchData, tournament, numSims, qualifySpots,
             });
         }, 150);
-    }, [teams, matches, tournament, numSims, enabled]);
+    }, [teams, matches, tournament, numSims, enabled, qualifySpots]);
 
     // Auto-recalculate when dependencies change
     useEffect(() => {
