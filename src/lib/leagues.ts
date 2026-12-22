@@ -10,6 +10,8 @@ export interface LeagueConfig {
     subtitle: string;
     /** Liga en ESPN, para los resultados reales */
     espn: string;
+    /** ESPN publica la planilla completa de cada partido (asistencias, tarjetas, quiénes jugaron) */
+    fullSheets: boolean;
     home: string;
     stripe: string;
     nav: NavItem[];
@@ -17,7 +19,7 @@ export interface LeagueConfig {
 
 export const LEAGUES: LeagueConfig[] = [
     {
-        id: 'primera', label: 'Primera', title: 'Liga Profesional 2027', subtitle: 'Primera División de Argentina', espn: 'arg.1',
+        id: 'primera', label: 'Primera', title: 'Liga Profesional 2027', subtitle: 'Primera División de Argentina', espn: 'arg.1', fullSheets: true,
         home: '/apertura', stripe: 'linear-gradient(90deg, #4FC3F7 0%, #007ACC 50%, #C084FC 100%)',
         nav: [
             { id: 'apertura', path: '/apertura', label: 'Apertura' },
@@ -29,7 +31,7 @@ export const LEAGUES: LeagueConfig[] = [
         ],
     },
     {
-        id: 'nacional-b', label: 'Primera Nacional', title: 'Primera Nacional 2027', subtitle: 'Segunda División de Argentina', espn: 'arg.2',
+        id: 'nacional-b', label: 'Primera Nacional', title: 'Primera Nacional 2027', subtitle: 'Segunda División de Argentina', espn: 'arg.2', fullSheets: true,
         home: '/nacional', stripe: 'linear-gradient(90deg, #34D399 0%, #059669 50%, #10B981 100%)',
         nav: [
             { id: 'torneo', path: '/nacional', label: 'Torneo' },
@@ -37,7 +39,7 @@ export const LEAGUES: LeagueConfig[] = [
         ],
     },
     {
-        id: 'b-metro', label: 'B Metro', title: 'B Metropolitana 2027', subtitle: 'Tercera División de Argentina', espn: 'arg.3',
+        id: 'b-metro', label: 'B Metro', title: 'B Metropolitana 2027', subtitle: 'Tercera División de Argentina', espn: 'arg.3', fullSheets: false,
         home: '/b-metro', stripe: 'linear-gradient(90deg, #FBBF24 0%, #D97706 50%, #B45309 100%)',
         nav: [
             { id: 'torneo', path: '/b-metro', label: 'Torneo' },

@@ -9,6 +9,7 @@ import B_METRO_FIXTURE from '@/lib/data/b-metro/official_fixture.json';
 
 import { byTable, isSingleTable, STORAGE } from '@/lib/season';
 import { getRating, sampleScore } from '@/lib/strength';
+import { simulateSide, withPlayerStats } from '@/lib/playerStats';
 import { applyResults } from '@/lib/results';
 import { useRealResults } from '@/hooks/useRealResults';
 import { useLeague } from '@/hooks/useLeague';
@@ -20,242 +21,77 @@ const LEAGUES_DATA = {
 };
 
 // Clave con la temporada, para no levantar datos guardados de 2026
-const storageKeys = (leagueId: string) => {
-    const suffix = `${leagueId}_2027_v1`;
-    return { teams: `tournament_teams_${suffix}`, matches: `tournament_matches_${suffix}` };
-};
+const storageKey = (leagueId: string) => `tournament_matches_${leagueId}_2027_v1`;
 
 export const useTournament = () => {
     const { league: leagueId } = useLeague();
     const defaultData = LEAGUES_DATA[leagueId] || LEAGUES_DATA.primera;
-    const [teams, setTeams] = useState<Team[]>(defaultData.teams);
+    const teams = defaultData.teams;
     const [storedMatches, setMatches] = useState<Match[]>([]);
     const { data: real } = useRealResults(leagueId);
 
     // Lo real siempre pisa lo simulado
     const matches = useMemo(
-        () => applyResults(storedMatches, defaultData.teams, real?.results ?? []),
-        [storedMatches, defaultData, real]);
+        () => applyResults(storedMatches, teams, real?.results ?? []),
+        [storedMatches, teams, real]);
 
-    // Initialize/Load Data
+    // Carga lo guardado sobre el fixture oficial, que es el que manda en los cruces
     useEffect(() => {
-        const { teams: lsTeamsKey, matches: lsMatchesKey } = storageKeys(leagueId);
-        
-        const storedTeamsRaw = localStorage.getItem(lsTeamsKey);
-        const storedMatchesRaw = localStorage.getItem(lsMatchesKey);
-        
-        const CURRENT_TEAMS = LEAGUES_DATA[leagueId].teams;
-        const CURRENT_FIXTURE = LEAGUES_DATA[leagueId].fixture;
-
-        if (storedTeamsRaw && storedMatchesRaw) {
-            const migratedTeams = JSON.parse(storedTeamsRaw) as Team[];
-
-            // Consistent matches with migrated IDs (Source of truth for IDs is CURRENT_FIXTURE)
-            const migratedMatches = (JSON.parse(storedMatchesRaw) as Match[]).map(m => {
-                const officialMatch = CURRENT_FIXTURE.find(om => om.id === m.id);
-                if (officialMatch) {
-                    return {
-                        ...m,
-                        homeTeamId: officialMatch.homeTeamId,
-                        awayTeamId: officialMatch.awayTeamId
-                    };
-                }
-                return m;
-            });
-
-            // Merge with CURRENT_TEAMS to get new fields like apiId without losing current stats
-            const finalTeams = migratedTeams.map(st => {
-                const sourceTeam = CURRENT_TEAMS.find(t => t.id === st.id);
-                if (!sourceTeam) return st;
-
-                // Plantel, técnico y promedios siempre salen del código;
-                // solo se conservan las estadísticas simuladas de cada jugador.
-                const saved = new Map(st.players.map(p => [p.id, p]));
-                return {
-                    ...sourceTeam,
-                    players: sourceTeam.players.map(p => {
-                        const old = saved.get(p.id);
-                        return old ? { ...p, goals: old.goals, assists: old.assists, yellowCards: old.yellowCards, redCards: old.redCards, matchesPlayed: old.matchesPlayed } : p;
-                    })
-                };
-            });
-
-            setTeams(finalTeams);
-            setMatches(migratedMatches);
-        } else {
-            // Use Official Fixture
-            setMatches(CURRENT_FIXTURE);
-            setTeams(CURRENT_TEAMS);
-        }
+        const { fixture } = LEAGUES_DATA[leagueId];
+        // Los planteles ya no se guardan: las estadísticas salen de los partidos
+        localStorage.removeItem(`tournament_teams_${leagueId}_2027_v1`);
+        let saved = new Map<string, Match>();
+        try {
+            saved = new Map((JSON.parse(localStorage.getItem(storageKey(leagueId)) ?? '[]') as Match[]).map(m => [m.id, m]));
+        } catch { /* datos ilegibles: se empieza de cero */ }
+        setMatches(fixture.map(m => {
+            const old = saved.get(m.id);
+            const sameTeams = old && [old.homeTeamId, old.awayTeamId].every(id => id === m.homeTeamId || id === m.awayTeamId);
+            return sameTeams ? { ...m, ...old } : m;
+        }));
     }, [leagueId]);
 
-    // Persistence
     useEffect(() => {
-        if (matches.length > 0) {
-            const keys = storageKeys(leagueId);
-            localStorage.setItem(keys.teams, JSON.stringify(teams));
-            localStorage.setItem(keys.matches, JSON.stringify(matches));
-        }
-    }, [teams, matches, leagueId]);
+        if (matches.length === 0) return;
+        try { localStorage.setItem(storageKey(leagueId), JSON.stringify(matches)); } catch { /* sin espacio */ }
+    }, [matches, leagueId]);
 
     // --- Simulation Logic ---
 
-    const distributeStats = (team: Team, goalsCount: number): Team => {
-        const newTeam = { ...team, players: team.players.map(p => ({ ...p })) };
+    const played = (match: Match, homeScore: number, awayScore: number): Match => ({
+        ...match, homeScore, awayScore, isPlayed: true,
+        players: {
+            home: simulateSide(teams.find(t => t.id === match.homeTeamId), homeScore),
+            away: simulateSide(teams.find(t => t.id === match.awayTeamId), awayScore),
+        },
+    });
 
-        newTeam.players.forEach(p => p.matchesPlayed += 1);
-
-        const scorers = newTeam.players.filter(p => p.position === 'FWD' || p.position === 'MID' || p.position === 'DEF');
-        for (let i = 0; i < goalsCount; i++) {
-            if (scorers.length > 0) {
-                const weights = scorers.map(p => p.position === 'FWD' ? 5 : p.position === 'MID' ? 2 : 1);
-                const totalWeight = weights.reduce((a, b) => a + b, 0);
-                let r = Math.random() * totalWeight;
-                let foundIdx = 0;
-                for (let j = 0; j < scorers.length; j++) {
-                    r -= weights[j];
-                    if (r <= 0) { foundIdx = j; break; }
-                }
-                scorers[foundIdx].goals += 1;
-
-                if (Math.random() < 0.7) {
-                    const assisters = newTeam.players.filter(p => p.id !== scorers[foundIdx].id && (p.position === 'MID' || p.position === 'FWD' || p.position === 'DEF'));
-                    if (assisters.length > 0) {
-                        const randomAssister = assisters[Math.floor(Math.random() * assisters.length)];
-                        randomAssister.assists += 1;
-                    }
-                }
-            }
-        }
-
-        if (newTeam.players.length > 0) {
-            const yellowCount = Math.floor(Math.random() * 4);
-            for (let i = 0; i < yellowCount; i++) {
-                const p = newTeam.players[Math.floor(Math.random() * newTeam.players.length)];
-                p.yellowCards += 1;
-            }
-
-            if (Math.random() < 0.05) {
-                const p = newTeam.players[Math.floor(Math.random() * newTeam.players.length)];
-                p.redCards += 1;
-            }
-        }
-
-        return newTeam;
-    };
-
-    const simulateScore = (match: Match) => {
+    const simulate = (match: Match): Match => {
         const home = teams.find(t => t.id === match.homeTeamId);
         const away = teams.find(t => t.id === match.awayTeamId);
-        return sampleScore(home && getRating(home), away && getRating(away));
+        return played(match, ...sampleScore(home && getRating(home), away && getRating(away)));
     };
 
+    const simulateWhere = (test: (m: Match) => boolean) =>
+        setMatches(matches.map(m => (!m.isPlayed && test(m) ? simulate(m) : m)));
+
+    /** Recibe el id de un partido, o el torneo para jugar el próximo pendiente. */
     const simulateMatch = (matchIdOrTournament: string) => {
-        let matchIndex = matches.findIndex(m => m.id === matchIdOrTournament);
-        
-        // If passed a tournament string instead of an ID, find the next unplayed match
-        if (matchIndex === -1 && ['apertura', 'clausura', 'anual'].includes(matchIdOrTournament)) {
-            matchIndex = matches.findIndex(m => m.tournament === matchIdOrTournament && !m.isPlayed);
-        }
-
-        if (matchIndex === -1) return;
-
-        const match = matches[matchIndex];
-        if (match.isPlayed) return;
-
-        const [homeScore, awayScore] = simulateScore(match);
-
-        const updatedMatch = {
-            ...match,
-            homeScore,
-            awayScore,
-            isPlayed: true
-        };
-
-        const newMatches = [...matches];
-        newMatches[matchIndex] = updatedMatch;
-        setMatches(newMatches);
-
-        setTeams(prevTeams => {
-            const homeTeam = prevTeams.find(t => t.id === match.homeTeamId);
-            const awayTeam = prevTeams.find(t => t.id === match.awayTeamId);
-
-            if (!homeTeam || !awayTeam) return prevTeams;
-
-            const newHome = distributeStats(homeTeam, homeScore);
-            const newAway = distributeStats(awayTeam, awayScore);
-
-            return prevTeams.map(t => {
-                if (t.id === newHome.id) return newHome;
-                if (t.id === newAway.id) return newAway;
-                return t;
-            });
-        });
+        const next = matches.find(m => m.id === matchIdOrTournament)
+            ?? matches.find(m => m.tournament === matchIdOrTournament && !m.isPlayed);
+        if (next) simulateWhere(m => m.id === next.id);
     };
 
-    const simulateNextRound = (tournament?: 'apertura' | 'clausura') => {
-        const activeTournament = tournament || 'apertura';
-
-        const unplayedMatches = matches.filter(m => m.tournament === activeTournament && !m.isPlayed);
-        if (unplayedMatches.length === 0) return;
-
-        const nextRound = Math.min(...unplayedMatches.map(m => m.round));
-        const matchesToSimulate = matches.filter(m => m.tournament === activeTournament && m.round === nextRound && !m.isPlayed);
-
-        const newMatches = [...matches];
-        let tempTeams = [...teams];
-
-        matchesToSimulate.forEach(match => {
-            const index = newMatches.findIndex(m => m.id === match.id);
-            if (index !== -1) {
-                const [homeScore, awayScore] = simulateScore(match);
-
-                newMatches[index] = { ...match, homeScore, awayScore, isPlayed: true };
-
-                const homeTeamIdx = tempTeams.findIndex(t => t.id === match.homeTeamId);
-                const awayTeamIdx = tempTeams.findIndex(t => t.id === match.awayTeamId);
-
-                if (homeTeamIdx !== -1 && awayTeamIdx !== -1) {
-                    tempTeams[homeTeamIdx] = distributeStats(tempTeams[homeTeamIdx], homeScore);
-                    tempTeams[awayTeamIdx] = distributeStats(tempTeams[awayTeamIdx], awayScore);
-                }
-            }
-        });
-
-        setMatches(newMatches);
-        setTeams(tempTeams);
+    const simulateNextRound = (tournament: 'apertura' | 'clausura' = 'apertura') => {
+        const round = Math.min(...matches.filter(m => m.tournament === tournament && !m.isPlayed).map(m => m.round));
+        simulateWhere(m => m.tournament === tournament && m.round === round);
     };
 
-    const simulateAll = (tournament?: 'apertura' | 'clausura') => {
-        const newMatches = [...matches];
-        let tempTeams = [...teams];
-
-        newMatches.forEach((match, index) => {
-            if (tournament && match.tournament !== tournament) return;
-
-            if (!match.isPlayed) {
-                const [homeScore, awayScore] = simulateScore(match);
-
-                newMatches[index] = { ...match, homeScore, awayScore, isPlayed: true };
-
-                const homeTeamIdx = tempTeams.findIndex(t => t.id === match.homeTeamId);
-                const awayTeamIdx = tempTeams.findIndex(t => t.id === match.awayTeamId);
-
-                if (homeTeamIdx !== -1 && awayTeamIdx !== -1) {
-                    tempTeams[homeTeamIdx] = distributeStats(tempTeams[homeTeamIdx], homeScore);
-                    tempTeams[awayTeamIdx] = distributeStats(tempTeams[awayTeamIdx], awayScore);
-                }
-            }
-        });
-
-        setMatches(newMatches);
-        setTeams(tempTeams);
-    };
+    const simulateAll = (tournament?: 'apertura' | 'clausura') =>
+        simulateWhere(m => !tournament || m.tournament === tournament);
 
     const resetTournament = () => {
-        const keys = storageKeys(leagueId);
-        localStorage.removeItem(keys.teams);
-        localStorage.removeItem(keys.matches);
+        localStorage.removeItem(storageKey(leagueId));
         if (leagueId === 'primera') {
             localStorage.removeItem(STORAGE.apertura);
             localStorage.removeItem(STORAGE.clausura);
@@ -265,16 +101,21 @@ export const useTournament = () => {
         window.location.reload();
     };
 
+    /** Resultado cargado a mano: sin planilla, porque no se sabe quién hizo los goles. */
     const updateMatch = (id: string, homeScore: number | null, awayScore: number | null) => {
-        setMatches(prev => prev.map(m =>
-            m.id === id && !m.isReal ? { ...m, homeScore, awayScore, isPlayed: homeScore !== null && awayScore !== null } : m
-        ));
+        setMatches(matches.map(m => m.id === id && !m.isReal
+            ? { ...m, homeScore, awayScore, isPlayed: homeScore !== null && awayScore !== null, players: undefined }
+            : m));
     };
 
-    const bulkUpdateMatches = (updatedMatches: Match[]) => {
-        setMatches(updatedMatches);
+    const bulkUpdateMatches = (updated: Match[]) => {
+        setMatches(updated.map(m =>
+            (m.isPlayed && !m.isReal && !matches.find(x => x.id === m.id)?.isPlayed ? played(m, m.homeScore!, m.awayScore!) : m)));
     };
 
+    /** Planteles con las estadísticas sumadas de un torneo o de toda la temporada. */
+    const getPlayerStats = (tournament?: 'apertura' | 'clausura', onlyReal = false) =>
+        withPlayerStats(teams, tournament ? matches.filter(m => m.tournament === tournament) : matches, real?.athletes, onlyReal);
 
     const getStandings = (tournament: 'apertura' | 'clausura') => {
         const currentStatsMap: Record<string, Team['stats']> = {};
@@ -385,7 +226,7 @@ export const useTournament = () => {
             });
         }
 
-        const computedTeams = teams.map(t => ({
+        const computedTeams = getPlayerStats(tournament).map(t => ({
             ...t,
             stats: currentStatsMap[t.id] || t.stats,
             streaks: currentStreaksMap[t.id] || t.streaks,
@@ -428,7 +269,7 @@ export const useTournament = () => {
             }
         });
 
-        return teams.map(t => ({
+        return getPlayerStats().map(t => ({
             ...t,
             stats: currentStatsMap[t.id],
             streaks: { win: 0, unbeaten: 0, loss: 0 },
@@ -450,6 +291,7 @@ export const useTournament = () => {
         updateMatch,
         bulkUpdateMatches,
         getStandings,
-        getCombinedStats
+        getCombinedStats,
+        getPlayerStats
     };
 };

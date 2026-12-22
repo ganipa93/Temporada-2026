@@ -25,7 +25,7 @@ export function TournamentPage({ tournament }: Props) {
     const {
         teams, matches,
         simulateMatch, simulateNextRound, simulateAll, resetTournament,
-        getStandings, bulkUpdateMatches, updateMatch, resultsUpdatedAt
+        getStandings, bulkUpdateMatches, updateMatch, resultsUpdatedAt, getPlayerStats
     } = useTournament();
 
     const [activeTab, setActiveTab] = useState<SubTab>('regular');
@@ -154,12 +154,6 @@ export function TournamentPage({ tournament }: Props) {
                         : ' Todavía no se pudieron leer los resultados de ESPN.'}
                 </p>
             )}
-            {activeTab === 'scorers' && (
-                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                    Los goles y las asistencias de jugadores son simulados. Rachas, equipos e historial incluyen los resultados reales.
-                </p>
-            )}
-
             {/* Content area */}
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
                 {activeTab === 'regular' && (
@@ -209,7 +203,11 @@ export function TournamentPage({ tournament }: Props) {
                 )}
 
                 {activeTab === 'scorers' && (
-                    <TopScorers teams={standings.all} />
+                    <TopScorers
+                        teams={standings.all}
+                        realTeams={getPlayerStats(tournament, true)}
+                        realCount={tournamentMatches.filter(m => m.isReal).length}
+                    />
                 )}
 
                 {activeTab === 'proyecciones' && (

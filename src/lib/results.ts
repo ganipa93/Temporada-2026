@@ -1,3 +1,4 @@
+import type { MatchPlayers } from '@/lib/playerStats';
 import type { Match, Team } from '@/lib/types';
 
 /** Partido real informado por ESPN. `home` y `away` son los ids de ESPN (Team.apiId). */
@@ -10,7 +11,15 @@ export interface RealResult {
     date: string;
     /** false: el horario todavía no está confirmado */
     timed: boolean;
+    /** Planilla, si ESPN la publicó */
+    players?: MatchPlayers;
 }
+
+/** Da vuelta la localía completa: equipos, goles y planilla. */
+const flip = (m: Match): Match => ({
+    ...m, homeTeamId: m.awayTeamId, awayTeamId: m.homeTeamId, homeScore: m.awayScore, awayScore: m.homeScore,
+    ...(m.players ? { players: { home: m.players.away, away: m.players.home } } : {}),
+});
 
 const pairKey = (a: string, b: string) => [a, b].sort().join('|');
 
@@ -43,12 +52,12 @@ export function applyResults(matches: Match[], teams: Team[], results: RealResul
         if (!evs) continue;
         const flipped = evs[0].homeId !== ms[0].homeTeamId;
         ms.forEach((m, i) => {
-            const base = flipped ? { ...m, homeTeamId: m.awayTeamId, awayTeamId: m.homeTeamId } : m;
+            const base = flipped ? flip(m) : m;
             const e = evs[i];
             if (!e) { patched.set(m.id, base); return; }
             const next: Match = { ...base, homeTeamId: e.homeId, awayTeamId: e.awayId, isProvisional: false };
             if (e.timed) next.kickoff = e.date;
-            if (e.score) Object.assign(next, { homeScore: e.score[0], awayScore: e.score[1], isPlayed: true, isReal: true });
+            if (e.score) Object.assign(next, { homeScore: e.score[0], awayScore: e.score[1], isPlayed: true, isReal: true, players: e.players });
             patched.set(m.id, next);
         });
     }

@@ -151,7 +151,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
                                                             <div>
                                                                 <p className="font-bold text-sm" style={{ color: 'var(--text)' }}>{player.name}</p>
                                                                 <p className="text-[11px]" style={{ color: 'var(--text-faint)' }}>
-                                                                    {player.age ? `${player.age} años` : 'Edad sin datos'} · {player.matchesPlayed} PJ
+                                                                    {player.age ? `${player.age} años` : 'Edad sin datos'}{player.matchesPlayed > 0 && ` · ${player.matchesPlayed} PJ`}
                                                                 </p>
                                                             </div>
                                                             <span className="text-[11px] font-black px-2 py-1 rounded-md"

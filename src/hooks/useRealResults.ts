@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
+import type { Athletes } from '@/lib/playerStats';
 import type { RealResult } from '@/lib/results';
 import type { LeagueId } from '@/lib/season';
 
-export interface ResultsResponse { updatedAt: string; results: RealResult[] }
+export interface ResultsResponse { updatedAt: string; results: RealResult[]; athletes: Athletes }
 
 /** Resultados reales de la categoría; se vuelven a pedir cada 5 minutos con la página abierta. */
 export const useRealResults = (league: LeagueId) => useQuery({

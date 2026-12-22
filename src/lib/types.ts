@@ -1,3 +1,5 @@
+import type { MatchPlayers } from '@/lib/playerStats';
+
 export type Zone = 'A' | 'B';
 
 export interface Player {
@@ -73,6 +75,7 @@ export interface Match {
     isClasico?: boolean; // clásico o emparejamiento: se repite en el Clausura con la localía invertida
     isProvisional?: boolean; // cruce no confirmado
     isReal?: boolean; // resultado real, no simulado
+    players?: MatchPlayers; // goles, asistencias y tarjetas por jugador
     kickoff?: string; // ISO en UTC, solo con horario confirmado
     type?: 'regular' | 'interzonal' | 'interzonal_special'; // Optional to maintain compat
 }

@@ -3,21 +3,27 @@
 import React from 'react';
 import type { Team } from '@/lib/types';
 import clsx from 'clsx';
+import { useLeague } from '@/hooks/useLeague';
 import { PositionHistory } from './PositionHistory';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface TopScorersProps {
     teams: Team[];
+    /** Los mismos planteles, con las estadísticas de los partidos reales solamente */
+    realTeams: Team[];
+    realCount: number;
     theme?: 'blue' | 'emerald' | 'purple';
 }
 
-export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' }) => {
-    const [activeStat, setActiveStat] = React.useState<'goals' | 'assists' | 'streaks' | 'teams' | 'history'>('goals');
+export const TopScorers: React.FC<TopScorersProps> = ({ teams, realTeams, realCount, theme = 'blue' }) => {
+    const { league } = useLeague();
+    const [onlyReal, setOnlyReal] = React.useState(false);
+    const [activeStat, setActiveStat] = React.useState<'goals' | 'assists' | 'yellowCards' | 'redCards' | 'streaks' | 'teams' | 'history'>('goals');
     const [streakType, setStreakType] = React.useState<'win' | 'unbeaten' | 'loss'>('win');
     const [teamStatType, setTeamStatType] = React.useState<'home' | 'away' | 'avgGoals'>('home');
 
     // Flatten all players into a single array with team info
-    const allPlayers = teams.flatMap(team =>
+    const allPlayers = (onlyReal ? realTeams : teams).flatMap(team =>
         team.players.map(player => ({
             ...player,
             teamName: team.name,
@@ -25,8 +31,10 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
         }))
     );
 
+    const isPlayerStat = !['streaks', 'teams', 'history'].includes(activeStat);
+
     // Filter those with the active stat > 0 and sort
-    const sortedPlayers = activeStat === 'streaks' ? [] : allPlayers
+    const sortedPlayers = !isPlayerStat ? [] : allPlayers
         .filter(p => (p as any)[activeStat] > 0)
         .sort((a, b) => (b as any)[activeStat] - (a as any)[activeStat])
         .slice(0, 10); // Top 10
@@ -69,6 +77,8 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
     const statLabels: Record<string, string> = {
         goals: 'Goles',
         assists: 'Asistencias',
+        yellowCards: 'Amarillas',
+        redCards: 'Rojas',
         streaks: 'Rachas',
         teams: 'Equipos',
         history: 'Historial'
@@ -92,10 +102,11 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
             <div className={`p-3 md:p-4 border-b ${headerClass}`}
                 style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
                 <div className="flex flex-wrap gap-2">
-                    <div className="flex gap-2 p-1 bg-[var(--surface-2)] rounded-lg w-fit">
-                        {(['goals', 'assists', 'streaks', 'teams', 'history'] as const).map(stat => (
+                    <div className="flex flex-wrap gap-2 p-1 bg-[var(--surface-2)] rounded-lg w-fit">
+                        {(['goals', 'assists', 'yellowCards', 'redCards', 'streaks', 'teams', 'history'] as const).map(stat => (
                             <button
                                 key={stat}
+                                aria-pressed={activeStat === stat}
                                 onClick={() => setActiveStat(stat)}
                                 className={clsx(
                                     "px-3 py-1.5 rounded-md text-xs font-bold transition-all",
@@ -148,6 +159,21 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
                     )}
                 </div>
             </div>
+
+            {isPlayerStat && (
+                <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3" style={{ borderBottom: '1px solid var(--border)' }}>
+                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                        {onlyReal ? `Datos de ESPN de ${realCount} partidos jugados.` : `Suma ${realCount} partidos reales y los que simulaste.`}
+                        {league === 'b-metro' && ' En la B Metro, ESPN solo informa goles, y no de todos los partidos.'}
+                        {league === 'nacional-b' && activeStat === 'assists' && ' En la Nacional, ESPN no informa las asistencias de todos los partidos.'}
+                    </p>
+                    <label className="flex items-center gap-2 text-xs font-bold min-h-[32px] cursor-pointer" style={{ color: 'var(--text)' }}>
+                        <input type="checkbox" checked={onlyReal} onChange={e => setOnlyReal(e.target.checked)}
+                            className="w-4 h-4" style={{ accentColor: 'var(--accent)' }} />
+                        Solo datos reales
+                    </label>
+                </div>
+            )}
 
             {activeStat === 'history' ? (
                 <PositionHistory teams={teams} theme={theme} />
@@ -254,7 +280,7 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
                 )
             ) : sortedPlayers.length === 0 ? (
                 <div className="text-center p-12 text-[var(--text-muted)]">
-                    <p>Aún no hay {statLabels[activeStat].toLowerCase()} registrados.</p>
+                    <p>Todavía no hay {statLabels[activeStat].toLowerCase()} para mostrar.</p>
                 </div>
             ) : (
                 <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de estadísticas">
@@ -271,7 +297,7 @@ export const TopScorers: React.FC<TopScorersProps> = ({ teams, theme = 'blue' })
                             <AnimatePresence>
                                 {sortedPlayers.map((player, index) => (
                                     <motion.tr
-                                        key={`${player.teamShortName}-${player.id}`}
+                                        key={`${player.teamName}-${player.id}`}
                                         layout
                                         initial={{ opacity: 0, y: -6 }}
                                         animate={{ opacity: 1, y: 0 }}
