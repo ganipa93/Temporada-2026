@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import type { Match, Team } from '@/lib/types';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { roundNote, seasonOf } from '@/lib/season';
+import { roundNote, SEASON } from '@/lib/season';
 import { useLeague } from '@/components/providers/LeagueProvider';
 import clsx from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -44,6 +44,11 @@ export const MatchList: React.FC<MatchListProps> = ({
         [matches, viewRound]
     );
 
+    // B Metro: con 23 equipos, uno queda libre por fecha
+    const resting = league === 'b-metro'
+        ? teams.find(t => !currentMatches.some(m => m.homeTeamId === t.id || m.awayTeamId === t.id))
+        : undefined;
+
     const nextRound = () => { const nr = Math.min(viewRound + 1, maxRound); setViewRound(nr); onRoundChange?.(nr); };
     const prevRound = () => { const pr = Math.max(viewRound - 1, 1); setViewRound(pr); onRoundChange?.(pr); };
 
@@ -73,10 +78,10 @@ export const MatchList: React.FC<MatchListProps> = ({
 
                 <div className="text-center">
                     <p className="text-[10px] uppercase tracking-widest font-semibold text-white/80">
-                        {league !== 'primera' ? 'Torneo' : matches[0]?.tournament === 'clausura' ? 'Clausura' : 'Apertura'} {seasonOf(league)}
+                        {league !== 'primera' ? 'Torneo' : matches[0]?.tournament === 'clausura' ? 'Clausura' : 'Apertura'} {SEASON}
                     </p>
                     <h2 className="text-lg font-black text-white tracking-wide">Fecha {viewRound}</h2>
-                    {league !== 'b-metro' && currentMatches[0]?.date && (
+                    {currentMatches[0]?.date && (
                         <p className="text-xs text-white/80">Fin de semana del {formatDay(currentMatches[0].date)}</p>
                     )}
                 </div>
@@ -95,6 +100,12 @@ export const MatchList: React.FC<MatchListProps> = ({
             {roundNote(league, viewRound) && (
                 <p className="px-4 py-2 text-xs" style={{ color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}>
                     {roundNote(league, viewRound)}
+                </p>
+            )}
+
+            {resting && currentMatches.length > 0 && (
+                <p className="px-4 py-2 text-xs" style={{ color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}>
+                    Libre: {resting.name}
                 </p>
             )}
 

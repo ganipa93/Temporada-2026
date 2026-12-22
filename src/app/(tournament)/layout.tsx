@@ -40,7 +40,7 @@ export default function TournamentLayout({ children }: { children: React.ReactNo
             navFilter: (items: typeof NAV_ITEMS) => items.filter(i => i.id !== 'clausura' && i.id !== 'copa' && i.id !== 'annual' && i.id !== 'promedios').map(i => i.id === 'apertura' ? { ...i, label: 'Torneo Anual' } : i)
         },
         'b-metro': {
-            title: 'B Metropolitana 2026',
+            title: 'B Metropolitana 2027',
             subtitle: 'Tercera División de Argentina',
             theme: 'linear-gradient(90deg, #FBBF24 0%, #D97706 50%, #B45309 100%)',
             iconColor: '#FBBF24',

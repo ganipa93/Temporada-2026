@@ -28,6 +28,7 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ zoneName, teams,
             if (index === 0) return { bg: '#FBBF24', color: '#0A1A2F', glow: true }; // Ascenso Directo
             if (index > 0 && index < 9) return { bg: accentHex, color: '#0A1A2F', glow: true }; // Reducido (2 al 9)
             if (index >= totalTeams - 2) return { bg: 'var(--loss)', color: '#FFFFFF', glow: false }; // Descenso (Últimos 2)
+            if (index === totalTeams - 3) return { bg: '#FB923C', color: '#0A1A2F', glow: false }; // Promoción
             return { bg: 'transparent', color: 'var(--text-faint)', glow: false };
         }
         if (league === 'nacional-b') {
@@ -86,14 +87,19 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ zoneName, teams,
                 </p>
             )}
 
-            {league === 'nacional-b' && (
+            {league !== 'primera' && (
                 <ul className="px-4 py-2 text-xs flex flex-wrap gap-x-4 gap-y-1" style={{ color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}>
-                    {[
+                    {(league === 'nacional-b' ? [
                         ['#FBBF24', '1°: final por el ascenso'],
                         [accentHex, '2° a 8°: Reducido'],
                         ['#FB923C', '16°: promoción'],
                         ['var(--loss)', '17° y 18°: descenso'],
-                    ].map(([color, label]) => (
+                    ] : [
+                        ['#FBBF24', '1°: ascenso'],
+                        [accentHex, '2° a 9°: Reducido (formato 2026)'],
+                        ['#FB923C', '21°: promoción (a confirmar)'],
+                        ['var(--loss)', '22° y 23°: descenso'],
+                    ]).map(([color, label]) => (
                         <li key={label} className="flex items-center gap-2">
                             <span aria-hidden className="w-2.5 h-2.5 rounded-full" style={{ background: color }} />
                             {label}

@@ -17,9 +17,9 @@ const LEAGUES_DATA = {
     'b-metro': { teams: B_METRO_TEAMS, fixture: B_METRO_FIXTURE as Match[] }
 };
 
-// Primera y Nacional cambiaron de temporada: clave nueva para no levantar datos guardados de 2026
+// Clave con la temporada, para no levantar datos guardados de 2026
 const storageKeys = (leagueId: string) => {
-    const suffix = leagueId === 'b-metro' ? `${leagueId}_v9` : `${leagueId}_2027_v1`;
+    const suffix = `${leagueId}_2027_v1`;
     return { teams: `tournament_teams_${suffix}`, matches: `tournament_matches_${suffix}` };
 };
 
@@ -68,23 +68,15 @@ export const useTournament = () => {
                 const sourceTeam = CURRENT_TEAMS.find(t => t.id === st.id);
                 if (!sourceTeam) return st;
 
-                // Primera y Nacional: plantel, técnico y promedios siempre salen del código;
+                // Plantel, técnico y promedios siempre salen del código;
                 // solo se conservan las estadísticas simuladas de cada jugador.
-                if (leagueId !== 'b-metro') {
-                    const saved = new Map(st.players.map(p => [p.id, p]));
-                    return {
-                        ...sourceTeam,
-                        players: sourceTeam.players.map(p => {
-                            const old = saved.get(p.id);
-                            return old ? { ...p, goals: old.goals, assists: old.assists, yellowCards: old.yellowCards, redCards: old.redCards, matchesPlayed: old.matchesPlayed } : p;
-                        })
-                    };
-                }
-
+                const saved = new Map(st.players.map(p => [p.id, p]));
                 return {
-                    ...st,
-                    apiId: sourceTeam.apiId,
-                    players: sourceTeam.players
+                    ...sourceTeam,
+                    players: sourceTeam.players.map(p => {
+                        const old = saved.get(p.id);
+                        return old ? { ...p, goals: old.goals, assists: old.assists, yellowCards: old.yellowCards, redCards: old.redCards, matchesPlayed: old.matchesPlayed } : p;
+                    })
                 };
             });
 

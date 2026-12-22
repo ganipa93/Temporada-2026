@@ -1,15 +1,15 @@
 import type { Team } from '@/lib/types';
 
-/** Primera (tabla única, 30 equipos) y Primera Nacional (dos zonas de 18) ya están en 2027. */
+/** Primera (30) y B Metro (23) juegan en tabla única; la Primera Nacional, en dos zonas de 18. */
 export const SEASON = 2027;
 export const PLAYOFF_SPOTS = 16;
 
 export type LeagueId = 'primera' | 'nacional-b' | 'b-metro';
 
-export const seasonOf = (league: LeagueId) => (league === 'b-metro' ? 2026 : SEASON);
 /** Primera (desde 2027) y B Metro se juegan en una sola tabla. */
 export const isSingleTable = (league: LeagueId) => league !== 'nacional-b';
-export const playoffSpots = (league: LeagueId) => (league === 'primera' ? PLAYOFF_SPOTS : 8);
+/** En B Metro cuentan el ascenso directo (1°) y el Reducido (2° a 9°). */
+export const playoffSpots = (league: LeagueId) => ({ primera: PLAYOFF_SPOTS, 'nacional-b': 8, 'b-metro': 9 })[league];
 
 /** Aclaración sobre lo que no está publicado o confirmado de una fecha. */
 export function roundNote(league: LeagueId, round: number): string | null {
