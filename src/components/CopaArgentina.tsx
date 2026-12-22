@@ -5,6 +5,11 @@ import { FastForward, RotateCcw, Trophy } from 'lucide-react';
 import { COPA_PAIRS, COPA_TEAMS } from '@/lib/data/copa-argentina';
 import { useKnockout } from '@/hooks/useKnockout';
 import { STORAGE } from '@/lib/season';
+import { TEAMS } from '@/lib/data/primera/teams';
+import { getRating, LOWER_DIVISION, sampleKnockout } from '@/lib/strength';
+
+const ratingOf = (id: string) => { const t = TEAMS.find(x => x.id === id); return (t && getRating(t)) ?? LOWER_DIVISION; };
+const firstWins = (a: string, b: string) => sampleKnockout(ratingOf(a), ratingOf(b), true);
 
 const ROUNDS = ['32avos', '16avos', 'Octavos', 'Cuartos', 'Semifinales', 'Final'];
 
@@ -18,7 +23,7 @@ const Crest: React.FC<{ name: string; logo?: string }> = ({ name, logo }) => log
     );
 
 export const CopaArgentina: React.FC = () => {
-    const { rounds, winners, champion, pick, simulate, reset } = useKnockout(STORAGE.copa, COPA_PAIRS);
+    const { rounds, winners, champion, pick, simulate, reset } = useKnockout(STORAGE.copa, COPA_PAIRS, firstWins);
     const [view, setView] = useState(0);
     const round = rounds[view];
     const half = round.length / 2;

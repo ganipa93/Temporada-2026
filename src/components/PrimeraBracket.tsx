@@ -4,6 +4,7 @@ import React from 'react';
 import type { Team } from '@/lib/types';
 import { FastForward, RotateCcw, Trophy } from 'lucide-react';
 import { useKnockout, type Pair } from '@/hooks/useKnockout';
+import { getRating, sampleKnockout } from '@/lib/strength';
 import { PLAYOFF_SEEDS, SEASON, STORAGE } from '@/lib/season';
 
 interface Props {
@@ -20,8 +21,13 @@ export const seedPairs = (teams: Team[]): Pair[] =>
     PLAYOFF_SEEDS.map(([a, b]) => [teams[a - 1]?.id ?? null, teams[b - 1]?.id ?? null]);
 
 export const PrimeraBracket: React.FC<Props> = ({ teams, tournament, isFinal }) => {
-    const { rounds, winners, champion, pick, simulate, reset } = useKnockout(STORAGE[tournament], seedPairs(teams));
     const seedOf = (id: string) => teams.findIndex(t => t.id === id) + 1;
+    const ratingOf = (id: string) => { const t = teams.find(x => x.id === id); return (t && getRating(t)) ?? 1; };
+    // Octavos y cuartos: local el mejor ubicado. Semifinales y final: cancha neutral.
+    const firstWins = (a: string, b: string, round: number) => seedOf(a) < seedOf(b)
+        ? sampleKnockout(ratingOf(a), ratingOf(b), round >= 2)
+        : !sampleKnockout(ratingOf(b), ratingOf(a), round >= 2);
+    const { rounds, winners, champion, pick, simulate, reset } = useKnockout(STORAGE[tournament], seedPairs(teams), firstWins);
     const championTeam = teams.find(t => t.id === champion);
 
     return (

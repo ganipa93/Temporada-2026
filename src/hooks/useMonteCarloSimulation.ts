@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { Team, Match } from '@/lib/types';
+import { getRating, sampleScore } from '@/lib/strength';
 
 // ── Result types ──
 export interface TeamProjection {
@@ -96,6 +97,9 @@ export function useMonteCarloSimulation(
             else baseStats[aid].pts += 3;
         });
 
+        const rating: Record<string, number | null> = {};
+        uniqueTeams.forEach(t => { rating[t.id] = getRating(t); });
+
         // Run simulations
         for (let sim = 0; sim < NUM_SIMS; sim++) {
             // Clone base stats
@@ -106,9 +110,8 @@ export function useMonteCarloSimulation(
 
             // Simulate unplayed matches
             unplayedMatches.forEach(m => {
-                const hs = Math.floor(Math.random() * 4); // 0–3 (same model as the app)
-                const as = Math.floor(Math.random() * 3); // 0–2
                 const hid = m.homeTeamId, aid = m.awayTeamId;
+                const [hs, as] = sampleScore(rating[hid], rating[aid]);
 
                 if (!simStats[hid] || !simStats[aid]) return;
 

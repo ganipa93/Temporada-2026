@@ -24,7 +24,12 @@ export const readChampion = (key: string, pairs: Pair[]) =>
     read(key, pairsSignature(pairs))?.at(-1)?.[0] ?? null;
 
 /** Llave de eliminación directa: guarda ganadores por ronda y los persiste en el navegador. */
-export function useKnockout(storageKey: string, pairs: Pair[]) {
+export function useKnockout(
+    storageKey: string,
+    pairs: Pair[],
+    /** Sortea quién pasa: true si gana el primero */
+    firstWins: (first: string, second: string, round: number) => boolean,
+) {
     const sig = pairsSignature(pairs);
     const [state, setState] = useState<Saved>({ sig: '', winners: emptyWinners(pairs.length) });
 
@@ -53,12 +58,12 @@ export function useKnockout(storageKey: string, pairs: Pair[]) {
         save(next);
     };
 
-    /** Sortea al azar (50/50) los cruces sin definir, hasta la ronda indicada inclusive. */
+    /** Simula los cruces sin definir, hasta la ronda indicada inclusive. */
     const simulate = (lastRound = winners.length - 1) => {
         const next = winners.map(w => [...w]);
         for (let r = 0; r <= lastRound; r++) next[r].forEach((w, i) => {
             const [a, b] = r === 0 ? pairs[i] : [next[r - 1][i * 2], next[r - 1][i * 2 + 1]];
-            if (!w && a && b) next[r][i] = Math.random() < 0.5 ? a : b;
+            if (!w && a && b) next[r][i] = firstWins(a, b, r) ? a : b;
         });
         save(next);
     };

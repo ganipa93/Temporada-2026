@@ -108,6 +108,7 @@ export const ProbabilityPanel: React.FC<Props> = ({ teams, matches, tournament, 
                         </div>
                         <p className="text-[11px]" style={{ color: 'var(--text-faint)' }}>
                             Basado en <strong style={{ color: 'var(--text-muted)' }}>1.000 simulaciones Monte Carlo</strong> · {unplayedCount} partidos restantes
+                            {league === 'primera' && ' · Cada equipo pesa según sus puntos de 2025 y 2026'}
                         </p>
                     </div>
 

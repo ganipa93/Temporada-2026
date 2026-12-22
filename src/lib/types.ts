@@ -3,8 +3,8 @@ export type Zone = 'A' | 'B';
 export interface Player {
     id: string;
     name: string;
-    position: 'GK' | 'DEF' | 'MID' | 'FWD';
-    age: number;
+    position: 'GK' | 'DEF' | 'MID' | 'FWD' | 'ND'; // ND: posición sin confirmar
+    age: number | null;
     goals: number;
     assists: number;
     yellowCards: number;
@@ -29,6 +29,9 @@ export interface Team {
     logo: string;
     zone: Zone;
     coach: string;
+    coachNote?: string;
+    staff?: { role: string; names: string }[];
+    staffNote?: string;
     stadium: string;
     stadiumCapacity: number;
     membersCount: number;

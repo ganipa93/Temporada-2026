@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import type { Match, Team } from '@/lib/types';
+import { getRating, sampleScore } from '@/lib/strength';
 
 /* ─── Event Types ─── */
 export interface MatchEvent {
@@ -44,7 +45,7 @@ const randomName = () =>
  */
 export function useLiveSimulation(
     allMatches: Match[],
-    _teams: Team[],
+    teams: Team[],
     tournament: 'apertura' | 'clausura',
     round: number,
 ): UseLiveSimulationReturn {
@@ -66,9 +67,10 @@ export function useLiveSimulation(
         roundMatches.forEach(m => {
             const events: { minute: number; type: MatchEvent['type']; side: 'home' | 'away' }[] = [];
 
-            // Goals: home 0-3, away 0-2 (same distribution as simulator)
-            const homeGoals = Math.floor(Math.random() * 4);
-            const awayGoals = Math.floor(Math.random() * 3);
+            // Goles con el mismo modelo que el resto del simulador
+            const home = teams.find(t => t.id === m.homeTeamId);
+            const away = teams.find(t => t.id === m.awayTeamId);
+            const [homeGoals, awayGoals] = sampleScore(home && getRating(home), away && getRating(away));
 
             for (let i = 0; i < homeGoals; i++) {
                 events.push({ minute: Math.floor(Math.random() * 88) + 2, type: 'goal', side: 'home' });
@@ -101,7 +103,7 @@ export function useLiveSimulation(
         });
 
         eventsScheduleRef.current = schedule;
-    }, [roundMatches]);
+    }, [roundMatches, teams]);
 
     const startLive = useCallback(() => {
         if (roundMatches.length === 0) return;

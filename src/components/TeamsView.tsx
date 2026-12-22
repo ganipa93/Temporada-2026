@@ -30,10 +30,11 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
         DEF: players.filter(p => p.position === 'DEF'),
         MID: players.filter(p => p.position === 'MID'),
         FWD: players.filter(p => p.position === 'FWD'),
+        ND: players.filter(p => p.position === 'ND'),
     });
 
     const posLabel: Record<string, string> = {
-        GK: 'Arqueros', DEF: 'Defensores', MID: 'Mediocampistas', FWD: 'Delanteros'
+        GK: 'Arqueros', DEF: 'Defensores', MID: 'Mediocampistas', FWD: 'Delanteros', ND: 'Posición sin confirmar'
     };
 
     /* ── TEAM DETAIL VIEW ── */
@@ -79,7 +80,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
                             </h3>
                             <div className="space-y-4">
                                 {[
-                                    { icon: <User size={16} style={{ color: '#4FC3F7' }} />, label: 'Director Técnico', value: selectedTeam.coach || 'No disponible' },
+                                    { icon: <User size={16} style={{ color: '#4FC3F7' }} />, label: 'Director Técnico', value: selectedTeam.coach || 'No disponible', sub: selectedTeam.coachNote },
                                     { icon: <Layout size={16} style={{ color: '#C084FC' }} />, label: 'Esquema Táctico', value: selectedTeam.formation || 'No disponible' },
                                     { icon: <Building2 size={16} style={{ color: '#4ADE80' }} />, label: 'Estadio', value: selectedTeam.stadium || 'No disponible', sub: selectedTeam.stadiumCapacity ? `Cap. ${selectedTeam.stadiumCapacity.toLocaleString()}` : undefined },
                                     { icon: <Users size={16} style={{ color: '#FBBF24' }} />, label: 'Socios Oficiales', value: selectedTeam.membersCount ? selectedTeam.membersCount.toLocaleString() : 'No disponible' },
@@ -94,14 +95,41 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
                                     </div>
                                 ))}
                             </div>
+
+                            {selectedTeam.averages.pj2026 !== undefined && (
+                                <div>
+                                    <h3 className="text-xs font-black uppercase tracking-widest pb-2 mb-4"
+                                        style={{ color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}>
+                                        Cuerpo Técnico
+                                    </h3>
+                                    {selectedTeam.staff ? (
+                                        <dl className="space-y-3">
+                                            {selectedTeam.staff.map(s => (
+                                                <div key={s.role}>
+                                                    <dt className="text-xs" style={{ color: 'var(--text-muted)' }}>{s.role}</dt>
+                                                    <dd className="font-bold text-sm" style={{ color: 'var(--text)' }}>{s.names}</dd>
+                                                </div>
+                                            ))}
+                                        </dl>
+                                    ) : (
+                                        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Ayudantes y preparadores sin confirmar.</p>
+                                    )}
+                                    {selectedTeam.staffNote && <p className="text-xs mt-3" style={{ color: 'var(--text-muted)' }}>{selectedTeam.staffNote}</p>}
+                                </div>
+                            )}
                         </div>
 
                         {/* Roster */}
                         <div className="md:col-span-2 space-y-5">
                             <h3 className="text-[10px] font-black uppercase tracking-widest pb-2"
                                 style={{ color: 'var(--text-faint)', borderBottom: '1px solid var(--border)' }}>
-                                Plantel Profesional
+                                Plantel Profesional ({selectedTeam.players.length})
                             </h3>
+                            {selectedTeam.averages.pj2026 !== undefined && (
+                                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                                    Actualizado al 22/12/2026, con los pases confirmados. El mercado sigue abierto.
+                                </p>
+                            )}
                             <div className="space-y-5">
                                 {Object.entries(grouped).map(([pos, players]) =>
                                     players.length > 0 && (
@@ -119,12 +147,12 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ teams }) => {
                                                             <div>
                                                                 <p className="font-bold text-sm" style={{ color: 'var(--text)' }}>{player.name}</p>
                                                                 <p className="text-[10px]" style={{ color: 'var(--text-faint)' }}>
-                                                                    {player.age} años · {player.matchesPlayed} PJ
+                                                                    {player.age ? `${player.age} años` : 'Edad sin datos'} · {player.matchesPlayed} PJ
                                                                 </p>
                                                             </div>
                                                             <span className="text-[9px] font-black px-2 py-1 rounded-md"
                                                                 style={{ background: 'var(--accent-dim)', color: 'var(--accent)' }}>
-                                                                {pos}
+                                                                {pos === 'ND' ? '?' : pos}
                                                             </span>
                                                         </div>
                                                         <div className="flex gap-4 pt-2" style={{ borderTop: '1px solid var(--border)' }}>

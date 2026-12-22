@@ -4,8 +4,10 @@
    Messages OUT: { projections: TeamProjection[] }
 ─── */
 
+import { sampleScore } from '../lib/strength';
+
 interface TeamData {
-    id: string; name: string; shortName: string; logo: string; zone: string;
+    id: string; name: string; shortName: string; logo: string; zone: string; rating?: number | null;
 }
 interface MatchData {
     homeTeamId: string; awayTeamId: string;
@@ -70,14 +72,16 @@ self.onmessage = (e: MessageEvent) => {
         else baseStats[aid].pts += 3;
     });
 
+    const rating: Record<string, number | null | undefined> = {};
+    teams.forEach(t => { rating[t.id] = t.rating; });
+
     // Run N simulations
     for (let sim = 0; sim < numSims; sim++) {
         const simStats: Record<string, { pts: number; gd: number; gf: number }> = {};
         teams.forEach(t => { simStats[t.id] = { ...baseStats[t.id] }; });
 
         unplayedMatches.forEach(m => {
-            const hs = Math.floor(Math.random() * 4);
-            const as_ = Math.floor(Math.random() * 3);
+            const [hs, as_] = sampleScore(rating[m.homeTeamId], rating[m.awayTeamId]);
             simStats[m.homeTeamId].gf += hs; simStats[m.homeTeamId].gd += hs - as_;
             simStats[m.awayTeamId].gf += as_; simStats[m.awayTeamId].gd += as_ - hs;
             if (hs > as_) simStats[m.homeTeamId].pts += 3;

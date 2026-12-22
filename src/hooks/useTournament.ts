@@ -8,6 +8,7 @@ import { TEAMS as B_METRO_TEAMS } from '@/lib/data/b-metro/teams';
 import B_METRO_FIXTURE from '@/lib/data/b-metro/official_fixture.json';
 
 import { byTable, isSingleTable, STORAGE } from '@/lib/season';
+import { getRating, sampleScore } from '@/lib/strength';
 import { useLeague } from '@/components/providers/LeagueProvider';
 
 const LEAGUES_DATA = {
@@ -66,6 +67,19 @@ export const useTournament = () => {
             const finalTeams = migratedTeams.map(st => {
                 const sourceTeam = CURRENT_TEAMS.find(t => t.id === st.id);
                 if (!sourceTeam) return st;
+
+                // Primera: plantel, técnico y promedios siempre salen del código;
+                // solo se conservan las estadísticas simuladas de cada jugador.
+                if (leagueId === 'primera') {
+                    const saved = new Map(st.players.map(p => [p.id, p]));
+                    return {
+                        ...sourceTeam,
+                        players: sourceTeam.players.map(p => {
+                            const old = saved.get(p.id);
+                            return old ? { ...p, goals: old.goals, assists: old.assists, yellowCards: old.yellowCards, redCards: old.redCards, matchesPlayed: old.matchesPlayed } : p;
+                        })
+                    };
+                }
 
                 // If stored team has no players, or we are in B Metro (just updated), 
                 // we might want to take the fresh roster and stats.
@@ -143,6 +157,12 @@ export const useTournament = () => {
         return newTeam;
     };
 
+    const simulateScore = (match: Match) => {
+        const home = teams.find(t => t.id === match.homeTeamId);
+        const away = teams.find(t => t.id === match.awayTeamId);
+        return sampleScore(home && getRating(home), away && getRating(away));
+    };
+
     const simulateMatch = (matchIdOrTournament: string) => {
         let matchIndex = matches.findIndex(m => m.id === matchIdOrTournament);
         
@@ -156,8 +176,7 @@ export const useTournament = () => {
         const match = matches[matchIndex];
         if (match.isPlayed) return;
 
-        const homeScore = Math.floor(Math.random() * 4);
-        let awayScore = Math.floor(Math.random() * 3);
+        const [homeScore, awayScore] = simulateScore(match);
 
         const updatedMatch = {
             ...match,
@@ -202,8 +221,7 @@ export const useTournament = () => {
         matchesToSimulate.forEach(match => {
             const index = newMatches.findIndex(m => m.id === match.id);
             if (index !== -1) {
-                const homeScore = Math.floor(Math.random() * 4);
-                const awayScore = Math.floor(Math.random() * 3);
+                const [homeScore, awayScore] = simulateScore(match);
 
                 newMatches[index] = { ...match, homeScore, awayScore, isPlayed: true };
 
@@ -229,8 +247,7 @@ export const useTournament = () => {
             if (tournament && match.tournament !== tournament) return;
 
             if (!match.isPlayed) {
-                const homeScore = Math.floor(Math.random() * 4);
-                const awayScore = Math.floor(Math.random() * 3);
+                const [homeScore, awayScore] = simulateScore(match);
 
                 newMatches[index] = { ...match, homeScore, awayScore, isPlayed: true };
 

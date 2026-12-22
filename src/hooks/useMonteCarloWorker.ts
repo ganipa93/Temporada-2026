@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { getRating } from '@/lib/strength';
 import type { Team, Match } from '@/lib/types';
 import type { TeamProjection } from '@/hooks/useMonteCarloSimulation';
 
@@ -65,7 +66,7 @@ export function useMonteCarloWorker(
             // Serialize minimal data for worker
             const teamData = teams.map(t => ({
                 id: t.id, name: t.name, shortName: t.shortName,
-                logo: t.logo, zone: t.zone,
+                logo: t.logo, zone: t.zone, rating: getRating(t),
             }));
             const matchData = matches.map(m => ({
                 homeTeamId: m.homeTeamId, awayTeamId: m.awayTeamId,
