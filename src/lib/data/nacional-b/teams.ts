@@ -45,7 +45,6 @@ const DATA: Omit<Team, 'stats' | 'streaks' | 'form' | 'homeStats' | 'awayStats' 
             { id: '277732', name: 'Lautaro Parisi', position: 'FWD', age: 32, goals: 0, assists: 0, yellowCards: 0, redCards: 0, matchesPlayed: 0 },
             { id: '233950', name: 'Nicolás Reniero', position: 'FWD', age: 31, goals: 0, assists: 0, yellowCards: 0, redCards: 0, matchesPlayed: 0 },
             { id: '254035', name: 'Franco Garcia', position: 'FWD', age: 28, goals: 0, assists: 0, yellowCards: 0, redCards: 0, matchesPlayed: 0 },
-            { id: '422111', name: 'Senna Oosterhof', position: 'FWD', age: 20, goals: 0, assists: 0, yellowCards: 0, redCards: 0, matchesPlayed: 0 },
         ],
     },
     {
